@@ -22,7 +22,7 @@ export const TextGroupSchema = z.enum([
 ]);
 export type TextGroup = z.infer<typeof TextGroupSchema>;
 
-export const QcStatusSchema = z.enum(["approved", "redraw", "replace"]);
+export const QcStatusSchema = z.enum(["pending", "approved", "redraw", "replace"]);
 export type QcStatus = z.infer<typeof QcStatusSchema>;
 
 export const ShotVfxKindSchema = z.enum([
@@ -59,6 +59,7 @@ export type ShotCalibration = z.infer<typeof ShotCalibrationSchema>;
 
 export const MotionSpecSchema = z.object({
   tier: z.enum(["tier1", "tier2", "tier3"]).optional(),
+  submitted: z.boolean().default(false),
   motionIdea: z.string().default(""),
   prompt: z.string().default(""),
   videoFile: z.string().nullable().default(null),
@@ -79,9 +80,11 @@ export const AssetItemSchema = z.object({
   zhTitle: z.string(),
   enTitle: z.string().default(""),
   area: z.string().default(""),
+  /** Director storyboard description / arc rationale (separate from user qcNote feedback) */
+  shotBrief: z.string().default(""),
   polarity: PolaritySchema.default("L"),
   stillFile: z.string(),
-  qcStatus: QcStatusSchema.default("approved"),
+  qcStatus: QcStatusSchema.default("pending"),
   qcNote: z.string().default(""),
   vfx: ShotVfxKindSchema.default("mist_drift"),
   calibration: ShotCalibrationSchema.default({ scale: 1.04, offsetX: 0, offsetY: 0 }),
@@ -112,8 +115,32 @@ export const ExportWatermarkSchema = z.object({
 });
 export type ExportWatermark = z.infer<typeof ExportWatermarkSchema>;
 
+export const DirectorPlanSchema = z.object({
+  logline: z.string().default(""),
+  visualTone: z.string().default(""),
+  acts: z
+    .array(
+      z.object({
+        range: z.string(),
+        title: z.string(),
+        summary: z.string(),
+      })
+    )
+    .default([]),
+  musicPrompts: z
+    .array(
+      z.object({
+        title: z.string(),
+        engine: z.string().default("Lyria 3.5 / Suno"),
+        prompt: z.string(),
+      })
+    )
+    .default([]),
+});
+export type DirectorPlan = z.infer<typeof DirectorPlanSchema>;
+
 export const ProjectSchema = z.object({
-  schemaVersion: z.string().default("1.0.0"),
+  schemaVersion: z.string().default("1.1.0"),
   meta: z.object({
     id: z.string(),
     title: z.string(),
@@ -121,6 +148,7 @@ export const ProjectSchema = z.object({
     createdAt: z.string(),
     updatedAt: z.string(),
   }),
+  directorPlan: DirectorPlanSchema.default({}),
   canvas: z.object({
     width: z.number().default(1920),
     height: z.number().default(1080),
@@ -138,7 +166,7 @@ export const ProjectSchema = z.object({
     durationSec: z.number().default(24.04),
     lufs: z.number().nullable().default(-14.0),
     truePeakDb: z.number().nullable().default(-1.0),
-    activePresetId: z.enum(["36", "26", "custom"]).default("36"),
+    activePresetId: z.enum(["36", "28", "26", "24", "custom"]).default("36"),
   }),
   typography: z.object({
     startFrame: z.number().default(279),

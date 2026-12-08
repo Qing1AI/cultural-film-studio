@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { ShieldCheck, X } from "lucide-react";
 import { BRAND_CONFIG } from "@shared/brand.config";
+import { TIMELINE_PRESETS, type PresetKey } from "@shared/presets";
 
 interface LicenseModalProps {
   onClose: () => void;
@@ -63,14 +64,14 @@ export const LicenseModal: React.FC<LicenseModalProps> = ({ onClose }) => {
 
 interface NewProjectModalProps {
   onClose: () => void;
-  onCreate: (payload: { id: string; title: string; theme: string; presetId: "36" | "26" }) => Promise<void>;
+  onCreate: (payload: { id: string; title: string; theme: string; presetId: PresetKey }) => Promise<void>;
 }
 
 export const NewProjectModal: React.FC<NewProjectModalProps> = ({ onClose, onCreate }) => {
   const [slug, setSlug] = useState("kyoto-arc-film");
   const [title, setTitle] = useState("京都 · 锁弧短片");
   const [theme, setTheme] = useState("Kyoto");
-  const [presetId, setPresetId] = useState<"36" | "26">("36");
+  const [presetId, setPresetId] = useState<PresetKey>("36");
   const [busy, setBusy] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -116,9 +117,12 @@ export const NewProjectModal: React.FC<NewProjectModalProps> = ({ onClose, onCre
         </div>
         <div className="field">
           <label>起始节奏卡点模板</label>
-          <select className="select" value={presetId} onChange={(e) => setPresetId(e.target.value as "36" | "26")}>
-            <option value="36">36 卡 · 24.04s 经典四幕模板</option>
-            <option value="26">26 卡 · 24.04s 舒展精编模板</option>
+          <select className="select" value={presetId} onChange={(e) => setPresetId(e.target.value as PresetKey)}>
+            {(["36", "28", "26", "24"] as PresetKey[]).map((k) => (
+              <option key={k} value={k}>
+                {TIMELINE_PRESETS[k].label}
+              </option>
+            ))}
           </select>
         </div>
 

@@ -1003,3 +1003,126 @@ html, body {
   font-weight: 700;
   box-shadow: var(--shadow-md);
 }
+
+/* v1.1 Enhancements: Sky button, Director Plan, Inline QC, Audio Scrubber, Calibration Drawer & Conflict Banner */
+.btn-sky-active {
+  background: var(--sky-soft);
+  border-color: var(--sky-border);
+  color: var(--sky);
+}
+
+.still-card.qc-pending {
+  border-color: var(--sky-border);
+}
+
+.shot-brief-clamp {
+  font-size: 11.5px;
+  color: var(--text-2);
+  line-height: 1.48;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.inline-qc-input {
+  padding: 5px 8px !important;
+  font-size: 11.5px !important;
+  background: var(--surface-2) !important;
+  border-color: var(--border) !important;
+}
+.inline-qc-input:focus {
+  background: var(--bg) !important;
+  border-color: var(--gold) !important;
+}
+
+.director-logline {
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--text);
+  padding: 11px 14px;
+  border-left: 3px solid var(--gold);
+  background: var(--surface-2);
+  border-radius: 0 8px 8px 0;
+}
+
+.acts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.act-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.scrubber-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.audio-scrubber {
+  flex: 1;
+  accent-color: var(--accent);
+  height: 4px;
+  cursor: pointer;
+}
+
+.prompt-textarea {
+  resize: vertical;
+  min-height: 62px;
+  line-height: 1.5;
+  font-size: 11.5px !important;
+}
+
+.calibration-drawer {
+  padding: 9px 11px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.cal-row {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) 50px;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+.cal-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--gold);
+}
+
+.conflict-banner {
+  background: rgba(217, 167, 74, 0.16);
+  border-bottom: 1px solid var(--gold-border);
+  color: var(--gold);
+  padding: 8px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@keyframes spin360 {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.spin-icon {
+  animation: spin360 0.8s linear infinite;
+}

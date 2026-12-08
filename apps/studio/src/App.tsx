@@ -1,26 +1,31 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  AlertTriangle,
   CheckCircle2,
   Download,
   Film,
   LayoutGrid,
   Music,
   Plus,
+  RefreshCw,
   Shield,
   SlidersHorizontal,
   Sparkles,
 } from "lucide-react";
 import { BRAND_CONFIG } from "@shared/brand.config";
-import { TIMELINE_PRESETS, buildTimelineSlots } from "@shared/presets";
-import type { AssetItem, ProjectData } from "@shared/schema";
+import { TIMELINE_PRESETS, buildTimelineSlots, type PresetKey } from "@shared/presets";
+import type { AssetItem, ProjectData, TimelineSlot } from "@shared/schema";
 import {
+  SaveConflictError,
   createProject,
   fetchDoctor,
   fetchProjectDetail,
   fetchProjects,
   projectAssetUrl,
   saveProjectState,
+  subscribeProjectWatch,
   type DoctorStatus,
+  type ProjectDetailResponse,
   type ProjectSummary,
 } from "./lib/api";
 import { ProjectAudioTab } from "./components/ProjectAudioTab";
@@ -32,6 +37,9 @@ import { LicenseModal, NewProjectModal } from "./components/Modals";
 
 type TabId = "project" | "stills" | "motion" | "sorter" | "render";
 
+const VALID_TABS: TabId[] = ["project", "stills", "motion", "sorter", "render"];
+const LAST_PROJECT_KEY = "cfs_last_project";
+
 const TABS: Array<{ id: TabId; step: string; label: string; icon: React.ComponentType<{ size?: number }> }> = [
   { id: "project", step: "01", label: "项目与配乐", icon: Music },
   { id: "stills", step: "02", label: "静图盲审", icon: LayoutGrid },
@@ -40,18 +48,45 @@ const TABS: Array<{ id: TabId; step: string; label: string; icon: React.Componen
   { id: "render", step: "05", label: "渲染验收", icon: Download },
 ];
 
+function readUrlParams(): { projectId: string | null; tab: TabId | null } {
+  const params = new URLSearchParams(window.location.search);
+  const projectId = params.get("project");
+  const rawTab = params.get("tab") as TabId | null;
+  const tab = rawTab && VALID_TABS.includes(rawTab) ? rawTab : null;
+  return { projectId, tab };
+}
+
+function syncUrlParams(projectId: string, tab: TabId) {
+  const url = new URL(window.location.href);
+  url.searchParams.set("project", projectId);
+  url.searchParams.set("tab", tab);
+  window.history.replaceState({}, "", url.toString());
+}
+
+function pickSmartDefaultTab(p: ProjectData): TabId {
+  if (!p.assets.length) return "project";
+  const hasUnapproved = p.assets.some((a) => a.qcStatus !== "approved");
+  const hasVideos = p.assets.some((a) => Boolean(a.motion?.videoFile));
+  if (hasUnapproved && !hasVideos) return "stills";
+  return "sorter";
+}
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState<TabId>("sorter");
+  const initialUrl = useMemo(() => readUrlParams(), []);
+  const [activeTab, setActiveTab] = useState<TabId>(initialUrl.tab || "sorter");
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
   const [project, setProject] = useState<ProjectData | null>(null);
   const [waveform, setWaveform] = useState<number[]>([]);
+  const [fileMtimes, setFileMtimes] = useState<Record<string, number>>({});
   const [doctor, setDoctor] = useState<DoctorStatus | null>(null);
-  const [saveState, setSaveState] = useState<"saved" | "saving" | "error">("saved");
+  const [saveState, setSaveState] = useState<"saved" | "saving" | "error" | "conflict">("saved");
+  const [conflictNotice, setConflictNotice] = useState<string | null>(null);
   const [history, setHistory] = useState<string[][]>([]);
 
   const [showLicense, setShowLicense] = useState(false);
   const [showNewProject, setShowNewProject] = useState(false);
   const [toast, setToast] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
 
   // Live audio + stage video pool state
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -59,6 +94,9 @@ export default function App() {
   const auditionStopRef = useRef<number | null>(null);
   const lastSyncedKeyRef = useRef("");
   const saveTimerRef = useRef<number | null>(null);
+  const projectMtimeRef = useRef<number>(0);
+  const saveStateRef = useRef(saveState);
+  saveStateRef.current = saveState;
 
   const [audioState, setAudioState] = useState({ isPlaying: false, currentTime: 0 });
   const [activeSlotIdx, setActiveSlotIdx] = useState(0);
@@ -67,17 +105,26 @@ export default function App() {
   const showToast = useCallback((msg: string) => setToast(msg), []);
   useEffect(() => {
     if (!toast) return;
-    const t = window.setTimeout(() => setToast(""), 3000);
+    const t = window.setTimeout(() => setToast(""), 3600);
     return () => window.clearTimeout(t);
   }, [toast]);
 
-  const loadProject = useCallback(async (slug: string) => {
-    const detail = await fetchProjectDetail(slug);
+  const applyDetail = useCallback((detail: ProjectDetailResponse, resetHistory = false) => {
     setProject(detail.project);
     setWaveform(detail.waveform || []);
-    setHistory([]);
-    setActiveSlotIdx(0);
+    setFileMtimes(detail.fileMtimes || {});
+    projectMtimeRef.current = detail.projectMtimeMs || 0;
     setSaveState("saved");
+    setConflictNotice(null);
+    if (resetHistory) {
+      setHistory([]);
+      setActiveSlotIdx(0);
+    }
+    try {
+      window.localStorage.setItem(LAST_PROJECT_KEY, detail.project.meta.id);
+    } catch {
+      // ignore storage quota
+    }
   }, []);
 
   const refreshProjectList = useCallback(async () => {
@@ -86,34 +133,150 @@ export default function App() {
     return list;
   }, []);
 
-  // Initial bootstrap
+  const loadProject = useCallback(
+    async (slug: string, opts?: { autoPickTab?: boolean; keepHistory?: boolean }) => {
+      if (saveTimerRef.current) {
+        window.clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
+      const detail = await fetchProjectDetail(slug);
+      applyDetail(detail, !opts?.keepHistory);
+      if (opts?.autoPickTab) {
+        setActiveTab(pickSmartDefaultTab(detail.project));
+      }
+      return detail;
+    },
+    [applyDetail]
+  );
+
+  // Sync ?project=...&tab=... into browser URL
+  useEffect(() => {
+    if (!project) return;
+    syncUrlParams(project.meta.id, activeTab);
+  }, [project?.meta.id, activeTab]);
+
+  // Initial bootstrap: URL ?project= -> localStorage -> most recently updated project
   useEffect(() => {
     void (async () => {
       try {
         const [doc, list] = await Promise.all([fetchDoctor(), refreshProjectList()]);
         setDoctor(doc);
-        if (list.length) {
-          await loadProject(list[0].id);
+        if (!list.length) return;
+
+        let savedSlug: string | null = null;
+        try {
+          savedSlug = window.localStorage.getItem(LAST_PROJECT_KEY);
+        } catch {
+          savedSlug = null;
         }
+
+        const targetId =
+          (initialUrl.projectId && list.some((p) => p.id === initialUrl.projectId) ? initialUrl.projectId : null) ||
+          (savedSlug && list.some((p) => p.id === savedSlug) ? savedSlug : null) ||
+          list[0].id;
+
+        await loadProject(targetId, { autoPickTab: !initialUrl.tab });
       } catch (err) {
         showToast(`初始化失败：${err instanceof Error ? err.message : String(err)}`);
       }
     })();
-  }, [loadProject, refreshProjectList, showToast]);
+  }, [initialUrl.projectId, initialUrl.tab, loadProject, refreshProjectList, showToast]);
 
-  // Debounced auto-save to PUT /api/projects/:id
+  // Subscribe to SSE external folder watcher so Codex/Claude edits sync live!
+  useEffect(() => {
+    if (!project?.meta.id) return;
+    const slug = project.meta.id;
+    const unsub = subscribeProjectWatch(slug, (ev) => {
+      if (ev.type !== "external-change") return;
+      const reason = ev.reason || "";
+      const isJsonChange = reason.includes("project.json");
+
+      if (!isJsonChange) {
+        // Still / video / audio file changed on disk -> refresh fileMtimes silently for instant cache-bust!
+        void (async () => {
+          try {
+            const detail = await fetchProjectDetail(slug);
+            setFileMtimes(detail.fileMtimes || {});
+            showToast(`检测到素材文件变更（${reason}），已自动无缓存刷新`);
+          } catch {
+            // ignore transient read while agent is mid-write
+          }
+        })();
+        return;
+      }
+
+      if (ev.projectMtimeMs && ev.projectMtimeMs <= projectMtimeRef.current + 400) {
+        return;
+      }
+
+      if (saveStateRef.current === "saved") {
+        void (async () => {
+          try {
+            const detail = await fetchProjectDetail(slug);
+            applyDetail(detail, false);
+            void refreshProjectList();
+            showToast("检测到外部 AI Agent 更新了 project.json，已自动同步最新工程");
+          } catch {
+            // ignore partial write
+          }
+        })();
+      } else {
+        setConflictNotice("外部 AI Agent 刚刚更新了磁盘上的 project.json，请先选择「同步磁盘最新」或「保留我的修改并覆盖」");
+      }
+    });
+    return unsub;
+  }, [project?.meta.id, applyDetail, refreshProjectList, showToast]);
+
+  // Debounced auto-save to PUT /api/projects/:id with mtime guard
   const scheduleSave = useCallback((nextProject: ProjectData) => {
     setSaveState("saving");
     if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
     saveTimerRef.current = window.setTimeout(async () => {
       try {
-        await saveProjectState(nextProject);
+        const saved = await saveProjectState(nextProject, projectMtimeRef.current || undefined, false);
+        projectMtimeRef.current = saved.projectMtimeMs;
+        setFileMtimes(saved.fileMtimes || {});
         setSaveState("saved");
-      } catch {
-        setSaveState("error");
+        setConflictNotice(null);
+      } catch (err) {
+        if (err instanceof SaveConflictError) {
+          setSaveState("conflict");
+          setConflictNotice(err.message);
+        } else {
+          setSaveState("error");
+        }
       }
     }, 320);
   }, []);
+
+  const handleForceOverwriteSave = async () => {
+    if (!project) return;
+    setSaveState("saving");
+    try {
+      const saved = await saveProjectState(project, undefined, true);
+      projectMtimeRef.current = saved.projectMtimeMs;
+      setFileMtimes(saved.fileMtimes || {});
+      setSaveState("saved");
+      setConflictNotice(null);
+      showToast("已按你的当前画面覆盖保存 project.json");
+    } catch (err) {
+      setSaveState("error");
+      showToast(`强制保存失败：${err instanceof Error ? err.message : String(err)}`);
+    }
+  };
+
+  const handleManualRefresh = async () => {
+    if (!project) return;
+    setRefreshing(true);
+    try {
+      await Promise.all([loadProject(project.meta.id, { keepHistory: true }), refreshProjectList()]);
+      showToast("已从磁盘重新加载最新工程与全部素材");
+    } catch (err) {
+      showToast(`刷新失败：${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   const updateProject = useCallback(
     (updater: (p: ProjectData) => ProjectData) => {
@@ -127,14 +290,12 @@ export default function App() {
     [scheduleSave]
   );
 
-  const replaceProject = useCallback(
-    (next: ProjectData, nextWave?: number[]) => {
-      setProject(next);
-      if (nextWave) setWaveform(nextWave);
-      setSaveState("saved");
+  const replaceDetail = useCallback(
+    (detail: ProjectDetailResponse) => {
+      applyDetail(detail, false);
       void refreshProjectList();
     },
-    [refreshProjectList]
+    [applyDetail, refreshProjectList]
   );
 
   const assetsById = useMemo(() => {
@@ -194,12 +355,18 @@ export default function App() {
     let rafId = 0;
     let prevIdx = activeSlotIdx;
     const fps = project.canvas.fps || 24;
+    const totalSec = project.canvas.totalFrames / fps;
 
     const tick = () => {
       const el = audioRef.current;
       if (el) {
         const t = el.currentTime || 0;
         const playing = !el.paused && !el.ended;
+
+        if (playing && t >= totalSec - 0.02) {
+          el.pause();
+          el.currentTime = totalSec;
+        }
 
         if (auditionStopRef.current !== null && t >= auditionStopRef.current) {
           el.pause();
@@ -215,7 +382,7 @@ export default function App() {
           }
         }
 
-        setAudioState({ isPlaying: playing, currentTime: t });
+        setAudioState({ isPlaying: playing, currentTime: Math.min(t, totalSec) });
         if (idx !== prevIdx) {
           prevIdx = idx;
           setActiveSlotIdx(idx);
@@ -235,15 +402,16 @@ export default function App() {
 
   const handleTogglePlay = useCallback(() => {
     const el = audioRef.current;
-    if (!el) return;
+    if (!el || !project) return;
     auditionStopRef.current = null;
+    const maxSec = project.canvas.totalFrames / (project.canvas.fps || 24);
     if (el.paused) {
-      if (el.duration && el.currentTime >= el.duration - 0.08) el.currentTime = 0;
+      if (el.currentTime >= maxSec - 0.08) el.currentTime = 0;
       el.play().catch(() => {});
     } else {
       el.pause();
     }
-  }, []);
+  }, [project]);
 
   const handleRestart = useCallback(() => {
     const el = audioRef.current;
@@ -253,14 +421,17 @@ export default function App() {
     el.play().catch(() => {});
   }, []);
 
-  const handleSeekToSec = useCallback((sec: number, autoplay = false) => {
-    const el = audioRef.current;
-    if (!el) return;
-    auditionStopRef.current = null;
-    const maxSec = el.duration || 24.04;
-    el.currentTime = Math.max(0, Math.min(maxSec - 0.02, sec));
-    if (autoplay) el.play().catch(() => {});
-  }, []);
+  const handleSeekToSec = useCallback(
+    (sec: number, autoplay = false) => {
+      const el = audioRef.current;
+      if (!el) return;
+      auditionStopRef.current = null;
+      const maxSec = project ? project.canvas.totalFrames / (project.canvas.fps || 24) : el.duration || 24.04;
+      el.currentTime = Math.max(0, Math.min(maxSec - 0.02, sec));
+      if (autoplay) el.play().catch(() => {});
+    },
+    [project]
+  );
 
   const handleSeekToSlot = useCallback(
     (idx: number, autoplay = false) => {
@@ -288,9 +459,16 @@ export default function App() {
   );
 
   const handleSwitchPreset = useCallback(
-    (presetId: "36" | "26") => {
+    (presetId: PresetKey) => {
       updateProject((p) => {
-        const nextSlots = buildTimelineSlots(presetId);
+        const spec = TIMELINE_PRESETS[presetId];
+        const fps = p.canvas.fps || 24;
+        const maxAudioFrames = Math.round((p.audio.durationSec || 24.04) * fps);
+        const targetFrames = Math.min(spec.totalFrames, Math.max(240, maxAudioFrames));
+        const nextSlots = buildTimelineSlots(presetId, targetFrames);
+        const firstTextSlot = nextSlots.find((s) => s.textGroup === "act3_a");
+        const closingSlot = nextSlots[nextSlots.length - 1];
+
         const closingId = p.order[p.slots.length - 1];
         const withoutClosing = p.order.filter((id) => id !== closingId);
         const nextOrder =
@@ -303,7 +481,13 @@ export default function App() {
             : p.order;
         return {
           ...p,
+          canvas: { ...p.canvas, totalFrames: targetFrames },
           audio: { ...p.audio, activePresetId: presetId },
+          typography: {
+            ...p.typography,
+            startFrame: firstTextSlot ? firstTextSlot.startFrame : spec.typeStartFrame,
+            endFrame: closingSlot ? Math.max(1, closingSlot.startFrame - 1) : spec.typeEndFrame,
+          },
           slots: nextSlots,
           order: nextOrder,
         };
@@ -339,6 +523,16 @@ export default function App() {
     [project, updateProject, showToast]
   );
 
+  const handleResetOrder = useCallback(() => {
+    if (!project) return;
+    setHistory((h) => [...h.slice(-24), project.order]);
+    updateProject((p) => ({
+      ...p,
+      order: p.assets.map((a) => a.id),
+    }));
+    showToast("已恢复素材默认 01 → N 顺序（可点「撤销」还原）");
+  }, [project, updateProject, showToast]);
+
   const handleUndo = useCallback(() => {
     if (!history.length) return;
     const prevOrder = history[history.length - 1];
@@ -357,17 +551,27 @@ export default function App() {
     [updateProject]
   );
 
+  const handleUpdateSlot = useCallback(
+    (slotIndex: number, patch: Partial<TimelineSlot>) => {
+      updateProject((p) => ({
+        ...p,
+        slots: p.slots.map((s) => (s.slotIndex === slotIndex ? { ...s, ...patch } : s)),
+      }));
+    },
+    [updateProject]
+  );
+
   const handleCreateProject = async (payload: {
     id: string;
     title: string;
     theme: string;
-    presetId: "36" | "26";
+    presetId: PresetKey;
   }) => {
     const created = await createProject(payload);
     await refreshProjectList();
-    setProject(created);
+    applyDetail(created, true);
     setActiveTab("project");
-    showToast(`已创建新项目 projects/${created.meta.id}/`);
+    showToast(`已创建新项目 projects/${created.project.meta.id}/`);
   };
 
   // Global keyboard shortcuts
@@ -390,8 +594,8 @@ export default function App() {
   const activeAudioSrc = useMemo(() => {
     if (!project) return "";
     const rel = project.audio.masteredFile || project.audio.sourceFile;
-    return rel ? projectAssetUrl(project.meta.id, rel) : "";
-  }, [project]);
+    return rel ? projectAssetUrl(project.meta.id, rel, fileMtimes[rel]) : "";
+  }, [project, fileMtimes]);
 
   const tabCounts: Partial<Record<TabId, string>> = project
     ? {
@@ -417,7 +621,7 @@ export default function App() {
               color: "var(--text-3)",
               paddingLeft: 8,
               borderLeft: "1px solid var(--border)",
-              maxWidth: 420,
+              maxWidth: 380,
               overflow: "hidden",
               textOverflow: "ellipsis",
               whiteSpace: "nowrap",
@@ -432,7 +636,7 @@ export default function App() {
             className="project-select"
             aria-label="切换项目"
             value={project?.meta.id || ""}
-            onChange={(e) => void loadProject(e.target.value)}
+            onChange={(e) => void loadProject(e.target.value, { autoPickTab: false })}
           >
             {projects.map((p) => (
               <option key={p.id} value={p.id}>
@@ -440,6 +644,14 @@ export default function App() {
               </option>
             ))}
           </select>
+          <button
+            className="btn btn-xs"
+            onClick={handleManualRefresh}
+            disabled={refreshing}
+            title="从磁盘重新加载最新工程与图片缓存"
+          >
+            <RefreshCw size={12} className={refreshing ? "spin-icon" : ""} /> 刷新
+          </button>
           <button className="btn btn-xs" onClick={() => setShowNewProject(true)}>
             <Plus size={12} /> 新建项目
           </button>
@@ -448,6 +660,27 @@ export default function App() {
           </button>
         </div>
       </header>
+
+      {/* External AI Conflict Banner (only appears if both browser and Agent edit project.json simultaneously) */}
+      {conflictNotice && (
+        <div className="conflict-banner">
+          <div className="flex-row" style={{ gap: 8 }}>
+            <AlertTriangle size={15} />
+            <span>{conflictNotice}</span>
+          </div>
+          <div className="flex-row" style={{ gap: 6 }}>
+            <button
+              className="btn btn-xs btn-jade"
+              onClick={() => project && void loadProject(project.meta.id, { keepHistory: true })}
+            >
+              同步磁盘最新数据（推荐）
+            </button>
+            <button className="btn btn-xs" onClick={handleForceOverwriteSave}>
+              保留我的修改并覆盖
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Main Left NLE Sidebar + Content Viewport */}
       <div className="workspace-frame">
@@ -479,11 +712,10 @@ export default function App() {
           <div className="rail-meta-card">
             <div className="flex-row" style={{ gap: 6 }}>
               <Sparkles size={13} style={{ color: "var(--gold)" }} />
-              <strong style={{ fontSize: 11.5 }}>AI Agent 双栖联动</strong>
+              <strong style={{ fontSize: 11.5 }}>AI Agent 热联动</strong>
             </div>
             <div style={{ fontSize: 11, color: "var(--text-2)", lineHeight: 1.5 }}>
-              已内置「文旅宣传片」Skill（<code className="mono">skills/cultural-film</code>），支持 AI 直接读写{" "}
-              <code className="mono">project.json</code>。
+              已监听 <code className="mono">project.json</code> 与素材目录，Codex / Claude 更新后页面自动无缓存同步。
             </div>
             <div className="divider"></div>
             <div className="flex-row" style={{ justifyContent: "space-between", fontSize: 11 }}>
@@ -519,7 +751,7 @@ export default function App() {
                   onTogglePlay={handleTogglePlay}
                   onSeekToSec={handleSeekToSec}
                   onUpdateProject={updateProject}
-                  onReplaceProject={replaceProject}
+                  onReplaceDetail={replaceDetail}
                   onSwitchPreset={handleSwitchPreset}
                   onOpenNewProject={() => setShowNewProject(true)}
                   onToast={showToast}
@@ -528,32 +760,40 @@ export default function App() {
               {activeTab === "stills" && (
                 <StillsQcTab
                   project={project}
+                  fileMtimes={fileMtimes}
                   onUpdateAsset={handleUpdateAsset}
-                  onReplaceProject={replaceProject}
+                  onUpdateProject={updateProject}
+                  onReplaceDetail={replaceDetail}
                   onToast={showToast}
                 />
               )}
               {activeTab === "motion" && (
                 <MotionHubTab
                   project={project}
+                  fileMtimes={fileMtimes}
                   onUpdateAsset={handleUpdateAsset}
-                  onReplaceProject={replaceProject}
+                  onReplaceDetail={replaceDetail}
                   onToast={showToast}
                 />
               )}
               {activeTab === "sorter" && (
                 <LiveSorterTab
                   project={project}
+                  fileMtimes={fileMtimes}
                   audioState={audioState}
                   activeSlotIdx={activeSlotIdx}
                   beatFlash={beatFlash}
                   videoPoolRef={videoPoolRef}
                   onTogglePlay={handleTogglePlay}
                   onRestart={handleRestart}
+                  onSeekToSec={handleSeekToSec}
                   onSeekToSlot={handleSeekToSlot}
                   onAuditionSlot={handleAuditionSlot}
                   onSwitchPreset={handleSwitchPreset}
                   onReorder={handleReorder}
+                  onResetOrder={handleResetOrder}
+                  onUpdateAsset={handleUpdateAsset}
+                  onUpdateSlot={handleUpdateSlot}
                   canUndo={history.length > 0}
                   onUndo={handleUndo}
                   onToast={showToast}
@@ -562,8 +802,9 @@ export default function App() {
               {activeTab === "render" && (
                 <RenderMasterTab
                   project={project}
+                  fileMtimes={fileMtimes}
                   onRefreshProject={async () => {
-                    await loadProject(project.meta.id);
+                    await loadProject(project.meta.id, { keepHistory: true });
                     await refreshProjectList();
                   }}
                   onToast={showToast}
@@ -582,8 +823,14 @@ export default function App() {
             <span className="mono">
               {project ? `projects/${project.meta.id}/project.json` : "未加载"}
             </span>
-            <span style={{ color: "var(--text-3)" }}>
-              {saveState === "saving" ? "正在保存..." : saveState === "error" ? "保存失败" : "已同步"}
+            <span style={{ color: saveState === "conflict" || saveState === "error" ? "var(--gold)" : "var(--text-3)" }}>
+              {saveState === "saving"
+                ? "正在保存..."
+                : saveState === "conflict"
+                  ? "检测到外部冲突"
+                  : saveState === "error"
+                    ? "保存失败"
+                    : "已实时同步"}
             </span>
           </span>
           {project && (

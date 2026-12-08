@@ -3,14 +3,19 @@ import path from "node:path";
 import express from "express";
 import multer from "multer";
 import { ProjectSchema, type AssetItem, type ProjectData } from "../shared/schema";
-import { TIMELINE_PRESETS, buildTimelineSlots } from "../shared/presets";
+import { TIMELINE_PRESETS, buildTimelineSlots, type PresetKey } from "../shared/presets";
 import {
   analyzeAudioWaveform,
   checkSystemDoctor,
+  collectProjectFileMtimes,
   computeRgbRmse,
   computeRgbSignature,
   detectImagePolarity,
   masterAudioLoudnorm,
+  openLocalFolder,
+  packMotionCandidateStills,
+  scanDownloadsForMotionClips,
+  snapSlotsToRealDrumOnsets,
   unlockAndInspectMotionClip,
 } from "./media";
 import {
@@ -27,6 +32,9 @@ const upload = multer({
   limits: { fileSize: 250 * 1024 * 1024 },
 });
 
+/** Track timestamps of writes initiated by this server so fs.watch distinguishes external Agent writes */
+const recentSelfWriteMs = new Map<string, number>();
+
 function readProject(slug: string): ProjectData {
   const jsonPath = getProjectJsonPath(slug);
   if (!fs.existsSync(jsonPath)) {
@@ -36,16 +44,37 @@ function readProject(slug: string): ProjectData {
   return ProjectSchema.parse(raw);
 }
 
-function writeProjectAtomic(slug: string, project: ProjectData): ProjectData {
+function writeProjectAtomic(slug: string, project: ProjectData): { project: ProjectData; projectMtimeMs: number } {
   const valid = ProjectSchema.parse({
     ...project,
     meta: { ...project.meta, updatedAt: new Date().toISOString() },
   });
   const jsonPath = getProjectJsonPath(slug);
   const tmpPath = `${jsonPath}.tmp`;
+  recentSelfWriteMs.set(slug, Date.now());
   fs.writeFileSync(tmpPath, JSON.stringify(valid, null, 2), "utf-8");
   fs.renameSync(tmpPath, jsonPath);
-  return valid;
+  const st = fs.statSync(jsonPath);
+  return { project: valid, projectMtimeMs: Math.round(st.mtimeMs) };
+}
+
+function getProjectDetailPayload(slug: string) {
+  const project = readProject(slug);
+  const pDir = getProjectDir(slug);
+  let waveform: number[] = [];
+  if (project.audio.waveformFile) {
+    const wfPath = path.join(pDir, project.audio.waveformFile);
+    if (fs.existsSync(wfPath)) {
+      try {
+        waveform = JSON.parse(fs.readFileSync(wfPath, "utf-8"));
+      } catch {
+        waveform = [];
+      }
+    }
+  }
+  const projectMtimeMs = Math.round(fs.statSync(getProjectJsonPath(slug)).mtimeMs);
+  const fileMtimes = collectProjectFileMtimes(pDir);
+  return { project, waveform, fileMtimes, projectMtimeMs };
 }
 
 export function createApiRouter(getServerOrigin: () => string): express.Router {
@@ -54,14 +83,13 @@ export function createApiRouter(getServerOrigin: () => string): express.Router {
   // 1. System Doctor
   router.get("/system/doctor", async (_req, res) => {
     try {
-      const report = await checkSystemDoctor();
-      res.json(report);
+      res.json(await checkSystemDoctor());
     } catch (err) {
       res.status(500).json({ error: String(err) });
     }
   });
 
-  // 2. List all projects
+  // 2. List all projects (sorted by most recently updated, demo-china pinned at bottom if user has active projects)
   router.get("/projects", (_req, res) => {
     try {
       fs.mkdirSync(PROJECTS_DIR, { recursive: true });
@@ -87,7 +115,11 @@ export function createApiRouter(getServerOrigin: () => string): express.Router {
           // ignore malformed folders
         }
       }
-      list.sort((a, b) => (a.id === "demo-china" ? -1 : b.id === "demo-china" ? 1 : a.id.localeCompare(b.id)));
+      list.sort((a, b) => {
+        if (a.id === "demo-china" && b.id !== "demo-china") return 1;
+        if (b.id === "demo-china" && a.id !== "demo-china") return -1;
+        return b.updatedAt.localeCompare(a.updatedAt);
+      });
       res.json({ projects: list });
     } catch (err) {
       res.status(500).json({ error: String(err) });
@@ -100,7 +132,9 @@ export function createApiRouter(getServerOrigin: () => string): express.Router {
       const slug = assertSafeSlug(String(req.body?.id || "").trim());
       const title = String(req.body?.title || slug).trim();
       const theme = String(req.body?.theme || title).trim();
-      const presetId: "36" | "26" = req.body?.presetId === "26" ? "26" : "36";
+      const presetId: PresetKey = (["36", "28", "26", "24"] as const).includes(req.body?.presetId)
+        ? req.body.presetId
+        : "36";
 
       const pDir = getProjectDir(slug);
       if (fs.existsSync(getProjectJsonPath(slug))) {
@@ -110,7 +144,6 @@ export function createApiRouter(getServerOrigin: () => string): express.Router {
 
       ensureProjectSubdirs(slug);
 
-      // Copy starter royalty-free beat track from demo-china if available so user can audition right away
       let audioSource = "";
       let waveformFile: string | null = null;
       const demoAudio = path.join(PROJECTS_DIR, "demo-china", "audio", "demo_china_beats_24s.m4a");
@@ -127,8 +160,9 @@ export function createApiRouter(getServerOrigin: () => string): express.Router {
       const preset = TIMELINE_PRESETS[presetId];
       const now = new Date().toISOString();
       const project: ProjectData = {
-        schemaVersion: "1.0.0",
+        schemaVersion: "1.1.0",
         meta: { id: slug, title, theme, createdAt: now, updatedAt: now },
+        directorPlan: { logline: "", visualTone: "", acts: [], musicPrompts: [] },
         canvas: {
           width: 1920,
           height: 1080,
@@ -175,42 +209,113 @@ export function createApiRouter(getServerOrigin: () => string): express.Router {
       };
 
       const saved = writeProjectAtomic(slug, project);
-      res.status(201).json({ project: saved });
+      res.status(201).json({ ...getProjectDetailPayload(slug), ...saved });
     } catch (err) {
       res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
     }
   });
 
-  // 4. Get single project + waveform
+  // 4. Get single project + waveform + fileMtimes (cache busting!)
   router.get("/projects/:id", (req, res) => {
     try {
       const slug = assertSafeSlug(String(req.params.id));
-      const project = readProject(slug);
-      let waveform: number[] = [];
-      if (project.audio.waveformFile) {
-        const wfPath = path.join(getProjectDir(slug), project.audio.waveformFile);
-        if (fs.existsSync(wfPath)) {
-          waveform = JSON.parse(fs.readFileSync(wfPath, "utf-8"));
-        }
-      }
-      res.json({ project, waveform });
+      res.json(getProjectDetailPayload(slug));
     } catch (err) {
       res.status(404).json({ error: err instanceof Error ? err.message : String(err) });
     }
   });
 
-  // 5. Save full project state (auto-save target)
+  // 5. Watch project folder via SSE so external AI Agent edits notify the browser instantly
+  router.get("/projects/:id/watch", (req, res) => {
+    try {
+      const slug = assertSafeSlug(String(req.params.id));
+      const pDir = getProjectDir(slug);
+      if (!fs.existsSync(pDir)) {
+        res.status(404).end();
+        return;
+      }
+
+      res.setHeader("Content-Type", "text/event-stream");
+      res.setHeader("Cache-Control", "no-cache");
+      res.setHeader("Connection", "keep-alive");
+      res.flushHeaders?.();
+      res.write(`data: ${JSON.stringify({ type: "connected", slug })}\n\n`);
+
+      let timer: NodeJS.Timeout | null = null;
+      const watchers: fs.FSWatcher[] = [];
+      const watchTargets = [pDir, path.join(pDir, "stills"), path.join(pDir, "videos"), path.join(pDir, "audio")];
+
+      const triggerNotify = (reason: string) => {
+        // Ignore our own PUT writes within 1200ms
+        const lastSelf = recentSelfWriteMs.get(slug) || 0;
+        if (Date.now() - lastSelf < 1200 && reason.includes("project.json")) return;
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(() => {
+          try {
+            const st = fs.existsSync(getProjectJsonPath(slug))
+              ? Math.round(fs.statSync(getProjectJsonPath(slug)).mtimeMs)
+              : 0;
+            res.write(
+              `data: ${JSON.stringify({ type: "external-change", reason, projectMtimeMs: st, ts: Date.now() })}\n\n`
+            );
+          } catch {
+            // ignore closed stream
+          }
+        }, 300);
+      };
+
+      for (const dir of watchTargets) {
+        if (!fs.existsSync(dir)) continue;
+        try {
+          const w = fs.watch(dir, (_ev, fname) => {
+            if (!fname || String(fname).endsWith(".tmp")) return;
+            triggerNotify(String(fname));
+          });
+          watchers.push(w);
+        } catch {
+          // ignore watch limit
+        }
+      }
+
+      req.on("close", () => {
+        if (timer) clearTimeout(timer);
+        watchers.forEach((w) => w.close());
+      });
+    } catch {
+      res.status(400).end();
+    }
+  });
+
+  // 6. Save full project state (with optional expectedMtimeMs guard against overwriting fresh Agent writes)
   router.put("/projects/:id", (req, res) => {
     try {
       const slug = assertSafeSlug(String(req.params.id));
+      const expectedMtimeMs = req.headers["x-expected-mtime"] ? Number(req.headers["x-expected-mtime"]) : null;
+      const force = req.query.force === "1";
+
+      if (expectedMtimeMs && !force && fs.existsSync(getProjectJsonPath(slug))) {
+        const diskMtimeMs = Math.round(fs.statSync(getProjectJsonPath(slug)).mtimeMs);
+        if (diskMtimeMs > expectedMtimeMs + 500) {
+          res.status(409).json({
+            error: "磁盘上的 project.json 已被外部 AI Agent 更新，请先同步最新数据避免覆盖",
+            diskMtimeMs,
+          });
+          return;
+        }
+      }
+
       const saved = writeProjectAtomic(slug, req.body);
-      res.json({ project: saved });
+      res.json({
+        project: saved.project,
+        projectMtimeMs: saved.projectMtimeMs,
+        fileMtimes: collectProjectFileMtimes(getProjectDir(slug)),
+      });
     } catch (err) {
       res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
     }
   });
 
-  // 6. Upload stills (single replacement or batch append, auto-detects L/D polarity)
+  // 7. Upload stills (single replacement or batch append, auto-detects L/D polarity, sets pending or approved)
   router.post("/projects/:id/upload/still", upload.array("files", 60), async (req, res) => {
     try {
       const slug = assertSafeSlug(String(req.params.id));
@@ -243,7 +348,8 @@ export function createApiRouter(getServerOrigin: () => string): express.Router {
               ...updatedAssets[idx],
               stillFile: rel,
               polarity: pol,
-              qcStatus: "approved",
+              qcStatus: "pending",
+              qcNote: "",
             };
             continue;
           }
@@ -261,13 +367,15 @@ export function createApiRouter(getServerOrigin: () => string): express.Router {
           zhTitle: stem || `分镜素材 #${newId}`,
           enTitle: stem,
           area: "自定义上传",
+          shotBrief: "",
           polarity: pol,
           stillFile: rel,
-          qcStatus: "approved",
+          qcStatus: "pending",
           qcNote: "",
           vfx: "mist_drift",
           calibration: { scale: 1.04, offsetX: 0, offsetY: 0 },
           motion: {
+            submitted: false,
             motionIdea: "",
             prompt: "",
             videoFile: null,
@@ -284,18 +392,14 @@ export function createApiRouter(getServerOrigin: () => string): express.Router {
         updatedOrder.push(newId);
       }
 
-      const saved = writeProjectAtomic(slug, {
-        ...project,
-        assets: updatedAssets,
-        order: updatedOrder,
-      });
-      res.json({ project: saved, uploadedCount: files.length });
+      writeProjectAtomic(slug, { ...project, assets: updatedAssets, order: updatedOrder });
+      res.json({ ...getProjectDetailPayload(slug), uploadedCount: files.length });
     } catch (err) {
       res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
     }
   });
 
-  // 7. Upload custom BGM audio + real FFmpeg waveform extraction
+  // 8. Upload custom BGM audio + real FFmpeg waveform extraction (and optional auto-beat snap!)
   router.post("/projects/:id/upload/audio", upload.single("file"), async (req, res) => {
     try {
       const slug = assertSafeSlug(String(req.params.id));
@@ -314,10 +418,28 @@ export function createApiRouter(getServerOrigin: () => string): express.Router {
       fs.writeFileSync(abs, file.buffer);
 
       const wfRel = "audio/waveform.json";
-      const { durationSec, peaks } = await analyzeAudioWaveform(abs, path.join(pDir, wfRel));
+      const { durationSec } = await analyzeAudioWaveform(abs, path.join(pDir, wfRel));
 
-      const saved = writeProjectAtomic(slug, {
+      // Auto-adapt canvas totalFrames & snap beats to the uploaded track's real duration (clamped cleanly 15s..32s)
+      const fps = project.canvas.fps || 24;
+      const targetSec = Math.min(Math.max(15, durationSec), 30);
+      const totalFrames = Math.round(targetSec * fps);
+      const presetKey: PresetKey = (["36", "28", "26", "24"] as const).includes(
+        project.audio.activePresetId as PresetKey
+      )
+        ? (project.audio.activePresetId as PresetKey)
+        : targetSec <= 21.5
+          ? "26"
+          : "36";
+      const scaledSlots = buildTimelineSlots(presetKey, totalFrames);
+      const { slots: snappedSlots } = await snapSlotsToRealDrumOnsets(abs, scaledSlots, totalFrames, fps);
+
+      const firstTextSlot = snappedSlots.find((s) => s.textGroup === "act3_a");
+      const closingSlot = snappedSlots[snappedSlots.length - 1];
+
+      writeProjectAtomic(slug, {
         ...project,
+        canvas: { ...project.canvas, totalFrames },
         audio: {
           ...project.audio,
           sourceFile: rel,
@@ -326,15 +448,86 @@ export function createApiRouter(getServerOrigin: () => string): express.Router {
           durationSec,
           lufs: null,
           truePeakDb: null,
+          activePresetId: presetKey,
         },
+        typography: {
+          ...project.typography,
+          startFrame: firstTextSlot ? firstTextSlot.startFrame : project.typography.startFrame,
+          endFrame: closingSlot ? Math.max(1, closingSlot.startFrame - 1) : project.typography.endFrame,
+        },
+        slots: snappedSlots,
       });
-      res.json({ project: saved, waveform: peaks });
+
+      res.json(getProjectDetailPayload(slug));
     } catch (err) {
       res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
     }
   });
 
-  // 8. Real two-pass FFmpeg -14 LUFS loudness mastering
+  // 9. Re-align timeline slots to REAL audio drum onsets for any duration (20s / 24s / full track) & density (24/26/28/36)
+  router.post("/projects/:id/audio/auto-beats", async (req, res) => {
+    try {
+      const slug = assertSafeSlug(String(req.params.id));
+      const project = readProject(slug);
+      const activeAudioRel = project.audio.masteredFile || project.audio.sourceFile;
+      if (!activeAudioRel) {
+        res.status(400).json({ error: "当前项目尚未加载音频文件" });
+        return;
+      }
+      const absAudio = path.join(getProjectDir(slug), activeAudioRel);
+      const presetId: PresetKey = (["36", "28", "26", "24"] as const).includes(req.body?.presetId)
+        ? req.body.presetId
+        : "26";
+      const fps = project.canvas.fps || 24;
+      const requestedSec = Number(req.body?.targetDurationSec || 0);
+      const actualDur = project.audio.durationSec || 24.04;
+      const targetSec =
+        requestedSec >= 12 ? Math.min(requestedSec, actualDur) : Math.min(actualDur, presetId === "36" ? 24.04 : 20.0);
+      const totalFrames = Math.round(targetSec * fps);
+
+      const baseSlots = buildTimelineSlots(presetId, totalFrames);
+      const { slots: snappedSlots, snappedCount } = await snapSlotsToRealDrumOnsets(
+        absAudio,
+        baseSlots,
+        totalFrames,
+        fps
+      );
+
+      const firstTextSlot = snappedSlots.find((s) => s.textGroup === "act3_a");
+      const closingSlot = snappedSlots[snappedSlots.length - 1];
+
+      // Preserve closing shot locked to the last active slot
+      const prevClosingId = project.order[project.slots.length - 1];
+      const withoutClosing = project.order.filter((id) => id !== prevClosingId);
+      const nextOrder =
+        prevClosingId && project.order.length >= snappedSlots.length
+          ? [
+              ...withoutClosing.slice(0, snappedSlots.length - 1),
+              prevClosingId,
+              ...withoutClosing.slice(snappedSlots.length - 1),
+            ]
+          : project.order;
+
+      writeProjectAtomic(slug, {
+        ...project,
+        canvas: { ...project.canvas, totalFrames },
+        audio: { ...project.audio, activePresetId: presetId },
+        typography: {
+          ...project.typography,
+          startFrame: firstTextSlot ? firstTextSlot.startFrame : project.typography.startFrame,
+          endFrame: closingSlot ? Math.max(1, closingSlot.startFrame - 1) : project.typography.endFrame,
+        },
+        slots: snappedSlots,
+        order: nextOrder,
+      });
+
+      res.json({ ...getProjectDetailPayload(slug), snappedCount, totalFrames });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  // 10. Real two-pass FFmpeg -14 LUFS loudness mastering
   router.post("/projects/:id/audio/master", async (req, res) => {
     try {
       const slug = assertSafeSlug(String(req.params.id));
@@ -350,9 +543,9 @@ export function createApiRouter(getServerOrigin: () => string): express.Router {
 
       const { lufs, truePeakDb } = await masterAudioLoudnorm(inAbs, outAbs);
       const wfRel = "audio/waveform.json";
-      const { peaks } = await analyzeAudioWaveform(outAbs, path.join(pDir, wfRel));
+      await analyzeAudioWaveform(outAbs, path.join(pDir, wfRel));
 
-      const saved = writeProjectAtomic(slug, {
+      writeProjectAtomic(slug, {
         ...project,
         audio: {
           ...project.audio,
@@ -362,13 +555,13 @@ export function createApiRouter(getServerOrigin: () => string): express.Router {
           truePeakDb,
         },
       });
-      res.json({ project: saved, waveform: peaks, lufs, truePeakDb });
+      res.json({ ...getProjectDetailPayload(slug), lufs, truePeakDb });
     } catch (err) {
       res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
     }
   });
 
-  // 9. Upload user custom export watermark (lightBg or darkBg)
+  // 11. Upload user custom export watermark
   router.post("/projects/:id/upload/watermark", upload.single("file"), (req, res) => {
     try {
       const slug = assertSafeSlug(String(req.params.id));
@@ -384,7 +577,7 @@ export function createApiRouter(getServerOrigin: () => string): express.Router {
       const rel = `brand/watermark_${variant}_${Date.now()}${ext}`;
       fs.writeFileSync(path.join(getProjectDir(slug), rel), file.buffer);
 
-      const saved = writeProjectAtomic(slug, {
+      writeProjectAtomic(slug, {
         ...project,
         exportWatermark: {
           ...project.exportWatermark,
@@ -392,13 +585,72 @@ export function createApiRouter(getServerOrigin: () => string): express.Router {
           ...(variant === "lightBg" ? { lightBgLogo: rel } : { darkBgLogo: rel }),
         },
       });
-      res.json({ project: saved });
+      res.json(getProjectDetailPayload(slug));
     } catch (err) {
       res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
     }
   });
 
-  // 10. Universal I2V Motion Ingest: RMSE visual match + `-ignore_editlist 1` unlock + closing minterpolate + 6-frame strip
+  // 12. Pack Chinese-named motion candidate stills into flow_candidates/ & optionally open in Finder
+  router.post("/projects/:id/motion/pack", (req, res) => {
+    try {
+      const slug = assertSafeSlug(String(req.params.id));
+      const project = readProject(slug);
+      const pDir = getProjectDir(slug);
+      const packed = packMotionCandidateStills(project, pDir);
+      if (req.body?.openFolder !== false) {
+        openLocalFolder(packed.dirPath);
+      }
+      res.json(packed);
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  // 13. 1-Click Auto-Scan ~/Downloads for recent MP4/MOV clips (RMSE match + elst unlock + closing minterpolate + 6f strips)
+  router.post("/projects/:id/motion/scan-downloads", async (req, res) => {
+    try {
+      const slug = assertSafeSlug(String(req.params.id));
+      ensureProjectSubdirs(slug);
+      const project = readProject(slug);
+      const pDir = getProjectDir(slug);
+      const hours = Number(req.body?.hours || 72);
+      const maxRmse = Number(req.body?.maxRmse || 44);
+      const result = await scanDownloadsForMotionClips(project, pDir, { hours, maxRmse });
+
+      if (result.matched.length > 0) {
+        writeProjectAtomic(slug, { ...project, assets: result.updatedAssets });
+      }
+      res.json({
+        ...getProjectDetailPayload(slug),
+        scannedCount: result.scannedCount,
+        matched: result.matched,
+      });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  // 14. Open a project folder (flow_candidates / out / stills / root) in Finder/Explorer
+  router.post("/projects/:id/open-folder", (req, res) => {
+    try {
+      const slug = assertSafeSlug(String(req.params.id));
+      const pDir = getProjectDir(slug);
+      const sub = String(req.body?.sub || "");
+      const allowed = ["", "flow_candidates", "out", "stills", "videos", "audio"];
+      if (!allowed.includes(sub)) {
+        res.status(400).json({ error: "Unsupported subfolder" });
+        return;
+      }
+      const target = sub ? path.join(pDir, sub) : pDir;
+      openLocalFolder(target);
+      res.json({ opened: target });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  // 15. Manual Upload Motion Ingest
   router.post("/projects/:id/motion/ingest", upload.array("files", 24), async (req, res) => {
     try {
       const slug = assertSafeSlug(String(req.params.id));
@@ -415,7 +667,6 @@ export function createApiRouter(getServerOrigin: () => string): express.Router {
       const pDir = getProjectDir(slug);
       const updatedAssets = [...project.assets];
 
-      // Precompute visual signatures of all project stills if auto-matching is needed
       const stillSigs: { id: string; sig: Buffer }[] = [];
       if (!explicitAssetId) {
         for (const a of updatedAssets) {
@@ -497,14 +748,14 @@ export function createApiRouter(getServerOrigin: () => string): express.Router {
         });
       }
 
-      const saved = writeProjectAtomic(slug, { ...project, assets: updatedAssets });
-      res.json({ project: saved, matched });
+      writeProjectAtomic(slug, { ...project, assets: updatedAssets });
+      res.json({ ...getProjectDetailPayload(slug), matched });
     } catch (err) {
       res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
     }
   });
 
-  // 11. Trigger real Remotion 1080p24 render + automatic 3-frame collision audit
+  // 16. Trigger real Remotion 1080p24 render + automatic 3-frame collision audit
   router.post("/projects/:id/render", (req, res) => {
     try {
       const slug = assertSafeSlug(String(req.params.id));
@@ -520,9 +771,9 @@ export function createApiRouter(getServerOrigin: () => string): express.Router {
     }
   });
 
-  // 12. Stream live render progress over Server-Sent Events (SSE)
+  // 17. Stream live render progress over SSE
   router.get("/projects/:id/render/:jobId/stream", (req, res) => {
-    const jobId = req.params.jobId;
+    const jobId = String(req.params.jobId);
     const job = getRenderJob(jobId);
     const emitter = getRenderEmitter(jobId);
     if (!job || !emitter) {

@@ -1,8 +1,9 @@
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import type { Polarity, ProjectData } from "../shared/schema";
+import type { Polarity, ProjectData, TimelineSlot } from "../shared/schema";
 import { detectChromeExecutable } from "./paths";
 
 const execFileAsync = promisify(execFile);
@@ -38,6 +39,26 @@ export async function checkSystemDoctor(): Promise<DoctorReport> {
       path: chromePath || "Remotion bundled headless shell (auto)",
     },
   };
+}
+
+/** Collect mtimeMs for all media files inside a project directory for instant browser cache-busting */
+export function collectProjectFileMtimes(projectDir: string): Record<string, number> {
+  const mtimes: Record<string, number> = {};
+  for (const sub of ["stills", "videos", "strips", "audio", "brand", "out"]) {
+    const dir = path.join(projectDir, sub);
+    if (!fs.existsSync(dir)) continue;
+    try {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        if (!entry.isFile()) continue;
+        const abs = path.join(dir, entry.name);
+        const st = fs.statSync(abs);
+        mtimes[`${sub}/${entry.name}`] = Math.round(st.mtimeMs);
+      }
+    } catch {
+      // ignore transient errors
+    }
+  }
+  return mtimes;
 }
 
 /** Measure average luminance of upper 44% of an image via FFmpeg -> "L" or "D" */
@@ -133,6 +154,90 @@ export async function analyzeAudioWaveform(
   return { durationSec: meta.durationSec, peaks: normalized };
 }
 
+/**
+ * Compute per-video-frame positive onset energy envelope (at 24fps) via FFmpeg PCM decode,
+ * then snap every slot boundary (except frame 0) within ±5 frames onto the strongest real drum attack transient.
+ */
+export async function snapSlotsToRealDrumOnsets(
+  audioPath: string,
+  baseSlots: TimelineSlot[],
+  totalFrames: number,
+  fps = 24
+): Promise<{ slots: TimelineSlot[]; snappedCount: number }> {
+  const sr = 12000;
+  const { stdout } = await execFileAsync(
+    "ffmpeg",
+    ["-v", "error", "-i", audioPath, "-ac", "1", "-ar", String(sr), "-f", "s16le", "pipe:1"],
+    { encoding: "buffer", maxBuffer: 64 * 1024 * 1024 }
+  );
+
+  const raw = stdout as unknown as Buffer;
+  const totalSamples = Math.floor(raw.length / 2);
+  const samplesPerFrame = Math.floor(sr / fps);
+  const maxFrames = Math.max(totalFrames, Math.floor(totalSamples / samplesPerFrame));
+
+  // RMS energy per video frame
+  const rms: number[] = new Array(maxFrames).fill(0);
+  for (let f = 0; f < maxFrames; f++) {
+    const s0 = f * samplesPerFrame;
+    const s1 = Math.min(totalSamples, s0 + samplesPerFrame);
+    let sumSq = 0;
+    for (let i = s0; i < s1; i++) {
+      const v = raw.readInt16LE(i * 2) / 32768;
+      sumSq += v * v;
+    }
+    rms[f] = Math.sqrt(sumSq / Math.max(1, s1 - s0));
+  }
+
+  // Positive onset strength (drum attack spike = sharp upward RMS jump)
+  const onset: number[] = new Array(maxFrames).fill(0);
+  for (let f = 1; f < maxFrames; f++) {
+    const prev = f >= 2 ? (rms[f - 1] + rms[f - 2]) / 2 : rms[f - 1];
+    onset[f] = Math.max(0, rms[f] - prev * 0.85) + rms[f] * 0.2;
+  }
+
+  const snappedStarts: number[] = [0];
+  let snappedCount = 0;
+
+  for (let i = 1; i < baseSlots.length; i++) {
+    const orig = baseSlots[i].startFrame;
+    const prevStart = snappedStarts[i - 1];
+    const nextOrig = i + 1 < baseSlots.length ? baseSlots[i + 1].startFrame : totalFrames;
+    const windowRadius = Math.min(5, Math.max(2, Math.floor((nextOrig - orig) * 0.35)));
+
+    const lo = Math.max(prevStart + 4, orig - windowRadius);
+    const hi = Math.min(totalFrames - 6, orig + windowRadius);
+
+    let bestF = orig;
+    let bestScore = -1;
+    for (let f = lo; f <= hi; f++) {
+      const distPenalty = 1 - Math.abs(f - orig) * 0.04;
+      const score = (onset[f] || 0) * distPenalty;
+      if (score > bestScore) {
+        bestScore = score;
+        bestF = f;
+      }
+    }
+    if (bestF !== orig) snappedCount++;
+    snappedStarts.push(bestF);
+  }
+
+  const outSlots: TimelineSlot[] = baseSlots.map((slot, i) => {
+    const sf = snappedStarts[i];
+    const nextSf = i + 1 < snappedStarts.length ? snappedStarts[i + 1] : totalFrames;
+    const df = Math.max(4, nextSf - sf);
+    const durSec = (df / fps).toFixed(2);
+    return {
+      ...slot,
+      startFrame: sf,
+      durationFrames: df,
+      beatLabel: `${slot.act} ${durSec}s`,
+    };
+  });
+
+  return { slots: outSlots, snappedCount };
+}
+
 /** Two-pass FFmpeg EBU R128 loudnorm to -14 LUFS / -1.0 dBTP */
 export async function masterAudioLoudnorm(
   inputPath: string,
@@ -155,7 +260,7 @@ export async function masterAudioLoudnorm(
         `loudnorm=I=-14:TP=-1.0:LRA=11:measured_I=${m.input_i}:measured_TP=${m.input_tp}` +
         `:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true:print_format=json`;
     } catch {
-      // fallback to single-pass loudnorm
+      // fallback
     }
   }
 
@@ -229,7 +334,6 @@ export async function unlockAndInspectMotionClip(
 ): Promise<{ durationSec: number; rawFrames: number; extendedClosing: boolean }> {
   const tmpUnlocked = `${outVideoPath}.unlocked.mp4`;
 
-  // 1. Always unlock elst edit-list hidden frames into clean 24fps faststart H.264
   await execFileAsync("ffmpeg", [
     "-y", "-v", "error",
     "-ignore_editlist", "1",
@@ -243,7 +347,6 @@ export async function unlockAndInspectMotionClip(
   let extendedClosing = false;
   const needFrames = opts.targetClosingFrames ?? 102;
 
-  // 2. If assigned to closing slot and shorter than needed frames, smooth-extend via minterpolate
   if (opts.isClosingSlot && meta.nbFrames > 10 && meta.nbFrames < needFrames) {
     const ptsFactor = Number(((needFrames + 2) / meta.nbFrames).toFixed(3));
     await execFileAsync("ffmpeg", [
@@ -261,7 +364,6 @@ export async function unlockAndInspectMotionClip(
     fs.renameSync(tmpUnlocked, outVideoPath);
   }
 
-  // 3. Build 6-frame horizontal inspection strip (6 x 320x180 = 1920x180)
   const dur = Math.max(0.2, meta.durationSec);
   const fpsSelect = (6 / dur).toFixed(4);
   await execFileAsync("ffmpeg", [
@@ -278,6 +380,155 @@ export async function unlockAndInspectMotionClip(
     rawFrames: meta.nbFrames,
     extendedClosing,
   };
+}
+
+/** Pack selected motion candidates into `flow_candidates/` with crystal-clear numbered Chinese filenames */
+export function packMotionCandidateStills(
+  project: ProjectData,
+  projectDir: string
+): { dirPath: string; packedCount: number; files: Array<{ assetId: string; filename: string; tier: string }> } {
+  const outDir = path.join(projectDir, "flow_candidates");
+  if (fs.existsSync(outDir)) {
+    for (const f of fs.readdirSync(outDir)) {
+      fs.rmSync(path.join(outDir, f), { recursive: true, force: true });
+    }
+  } else {
+    fs.mkdirSync(outDir, { recursive: true });
+  }
+
+  const tierRank = (t?: string) => (t === "tier1" ? 1 : t === "tier2" ? 2 : t === "tier3" ? 3 : 4);
+  const cands = project.assets
+    .filter((a) => Boolean(a.motion?.tier || a.motion?.prompt || a.motion?.videoFile))
+    .sort((a, b) => tierRank(a.motion?.tier) - tierRank(b.motion?.tier) || a.id.localeCompare(b.id));
+
+  const packed: Array<{ assetId: string; filename: string; tier: string }> = [];
+  cands.forEach((asset, idx) => {
+    const src = path.join(projectDir, asset.stillFile);
+    if (!fs.existsSync(src)) return;
+    const ext = path.extname(src) || ".jpg";
+    const safeTitle = asset.zhTitle
+      .replace(/[\\/:*?"<>|·\s]+/g, "_")
+      .replace(/^_+|_+$/g, "")
+      .slice(0, 26);
+    const filename = `${String(idx + 1).padStart(2, "0")}_#${asset.id}_${safeTitle}${ext}`;
+    fs.copyFileSync(src, path.join(outDir, filename));
+    packed.push({ assetId: asset.id, filename, tier: asset.motion?.tier || "tier2" });
+  });
+
+  return { dirPath: outDir, packedCount: packed.length, files: packed };
+}
+
+/** Open a local project folder directly in macOS Finder / Windows Explorer / Linux file manager */
+export function openLocalFolder(dirPath: string): void {
+  fs.mkdirSync(dirPath, { recursive: true });
+  const platform = process.platform;
+  const cmd = platform === "darwin" ? "open" : platform === "win32" ? "explorer" : "xdg-open";
+  const child = spawn(cmd, [dirPath], { detached: true, stdio: "ignore" });
+  child.unref();
+}
+
+/** Scan ~/Downloads for recent MP4/MOV clips, visually match via RMSE, unlock elst & build 6-frame strips */
+export async function scanDownloadsForMotionClips(
+  project: ProjectData,
+  projectDir: string,
+  opts: { hours?: number; maxRmse?: number } = {}
+): Promise<{
+  scannedCount: number;
+  matched: Array<{ filename: string; assetId: string; rmse: number; rawFrames: number; extendedClosing: boolean }>;
+  updatedAssets: ProjectData["assets"];
+}> {
+  const dlDir = path.join(os.homedir(), "Downloads");
+  const hours = opts.hours ?? 72;
+  const maxRmse = opts.maxRmse ?? 44;
+  if (!fs.existsSync(dlDir)) {
+    return { scannedCount: 0, matched: [], updatedAssets: project.assets };
+  }
+
+  const cutoffMs = Date.now() - hours * 3600 * 1000;
+  const videos = fs
+    .readdirSync(dlDir, { withFileTypes: true })
+    .filter((e) => e.isFile() && /\.(mp4|mov)$/i.test(e.name))
+    .map((e) => {
+      const abs = path.join(dlDir, e.name);
+      return { name: e.name, abs, mtimeMs: fs.statSync(abs).mtimeMs };
+    })
+    .filter((v) => v.mtimeMs >= cutoffMs)
+    .sort((a, b) => a.mtimeMs - b.mtimeMs); // oldest -> newest so latest download wins
+
+  const stillSigs: Array<{ id: string; sig: Buffer }> = [];
+  for (const a of project.assets) {
+    const abs = path.join(projectDir, a.stillFile);
+    if (fs.existsSync(abs)) {
+      stillSigs.push({ id: a.id, sig: await computeRgbSignature(abs, false) });
+    }
+  }
+
+  const bestByAsset = new Map<string, { name: string; abs: string; rmse: number }>();
+  for (const v of videos) {
+    try {
+      const vidSig = await computeRgbSignature(v.abs, true);
+      let bestId = "";
+      let bestScore = Infinity;
+      for (const s of stillSigs) {
+        const score = computeRgbRmse(vidSig, s.sig);
+        if (score < bestScore) {
+          bestScore = score;
+          bestId = s.id;
+        }
+      }
+      if (bestId && bestScore <= maxRmse) {
+        bestByAsset.set(bestId, { name: v.name, abs: v.abs, rmse: Number(bestScore.toFixed(1)) });
+      }
+    } catch {
+      // skip unreadable partial downloads
+    }
+  }
+
+  const updatedAssets = [...project.assets];
+  const closingSlot = project.slots[project.slots.length - 1];
+  const closingAssetId = project.order[project.slots.length - 1];
+  const matched: Array<{ filename: string; assetId: string; rmse: number; rawFrames: number; extendedClosing: boolean }> = [];
+
+  for (const [assetId, hit] of bestByAsset.entries()) {
+    const idx = updatedAssets.findIndex((a) => a.id === assetId);
+    if (idx < 0) continue;
+    const outVidRel = `videos/shot_${assetId}.mp4`;
+    const outStripRel = `strips/strip_${assetId}.jpg`;
+    const info = await unlockAndInspectMotionClip(
+      hit.abs,
+      path.join(projectDir, outVidRel),
+      path.join(projectDir, outStripRel),
+      {
+        isClosingSlot: assetId === closingAssetId,
+        targetClosingFrames: (closingSlot?.durationFrames || 100) + 2,
+      }
+    );
+    updatedAssets[idx] = {
+      ...updatedAssets[idx],
+      motion: {
+        ...updatedAssets[idx].motion,
+        videoFile: outVidRel,
+        stripFile: outStripRel,
+        elstUnlocked: true,
+        extendedClosing: info.extendedClosing,
+        rawFrames: info.rawFrames,
+        durationSec: info.durationSec,
+        grade: updatedAssets[idx].motion.grade || "S+",
+        note:
+          updatedAssets[idx].motion.note ||
+          `来自 ~/Downloads (${hit.name}, RMSE=${hit.rmse}) · 已解锁 ${info.rawFrames}f${info.extendedClosing ? " · 已光流延展" : ""}`,
+      },
+    };
+    matched.push({
+      filename: hit.name,
+      assetId,
+      rmse: hit.rmse,
+      rawFrames: info.rawFrames,
+      extendedClosing: info.extendedClosing,
+    });
+  }
+
+  return { scannedCount: videos.length, matched, updatedAssets };
 }
 
 /** Extract real Start / Mid / End frames from rendered master MP4 for every motion shot */

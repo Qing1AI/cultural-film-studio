@@ -1,11 +1,44 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "meta": {
     "id": "demo-china",
     "title": "中国 · 锁弧短片演示（脱敏版）",
     "theme": "China",
     "createdAt": "2026-12-08T00:00:00Z",
-    "updatedAt": "2026-12-08T12:26:46.808Z"
+    "updatedAt": "2026-12-08T15:50:42.837Z"
+  },
+  "directorPlan": {
+    "logline": "用一道自然宽凸弧贯穿 24 秒山河人间：从敦煌大漠破晓出发，走过梯田水乡、非遗匠心、当代基建与市井烟火，在极速八连闪切后落于纳木错雪山破晓。",
+    "visualTone": "对标 Opus 5.5 胶片颗粒与克制色温，所有画面严格遵守自然宽凸弧（R=2200px）过渡，建筑与人像绝不鱼眼掰弯；9 镜真视频全部投向 1s+ 长镜与重拍爆点，#16–#35 沿弧连续放大叠字，#36 水平居中落版 China。",
+    "acts": [
+      {
+        "range": "#01–05",
+        "title": "第一幕 · 山河定调",
+        "summary": "2.29s 开篇长镜与四拍 1.04s 呼吸长镜，铺开沙漠、桂林渔火、梯田云雾与江南水乡。"
+      },
+      {
+        "range": "#06–15",
+        "title": "第二幕 · 节奏翻倍与强锣爆点",
+        "summary": "切速加倍进入 0.5s 鼓点推进，横跨非遗、桥梁、高原与都市，在 #14 强锣点爆出打铁花漫天金雨。"
+      },
+      {
+        "range": "#16–35",
+        "title": "第三幕 · 弧字起势与八连狂飙",
+        "summary": "依次浮现 There’s / more to / discover 随鼓点线性放大，明暗交替冲入 5 帧极速闪切高潮。"
+      },
+      {
+        "range": "#36",
+        "title": "终幕 · 宁静落版",
+        "summary": "鼓点戛然而止，4.17s 纳木错破晓水波缓动，0° 水平居中静静落下 China。"
+      }
+    ],
+    "musicPrompts": [
+      {
+        "title": "117 BPM 东方极简硬瞬态鼓点（本演示版结构）",
+        "engine": "Lyria 3.5 / Suno v4.5",
+        "prompt": "117 BPM minimalist dry acoustic percussion track, 24 seconds exact structure. Tight dry kick drum, crisp wooden rim-clicks, taut frame drum, zero lush strings, zero ambient pads, zero reverb wash. 0-6s spacious slow pulse; 6-11s doubled taut pulse culminating in a single sharp ceremonial bronze gong hit at 10.6s; 11.6-19.8s escalating crisp staccato drum acceleration; 19.9-24s sudden silence with a single delicate resonant pentatonic bell decay."
+      }
+    ]
   },
   "canvas": {
     "width": 1920,

@@ -5,13 +5,19 @@ import { buildTimelineSlots } from "../shared/presets";
 import { ArcFilm } from "./ArcFilm";
 
 const FALLBACK_PROJECT: ProjectData = {
-  schemaVersion: "1.0.0",
+  schemaVersion: "1.1.0",
   meta: {
     id: "demo-china",
     title: "中国 · 锁弧短片演示",
     theme: "China",
     createdAt: "2026-12-08T00:00:00Z",
     updatedAt: "2026-12-08T00:00:00Z",
+  },
+  directorPlan: {
+    logline: "",
+    visualTone: "",
+    acts: [],
+    musicPrompts: [],
   },
   canvas: {
     width: 1920,

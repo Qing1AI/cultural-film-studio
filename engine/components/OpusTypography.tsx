@@ -16,6 +16,9 @@ interface GlyphPlacement {
   deg: number;
 }
 
+const CJK_RE = /[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/;
+const FONT_STACK = "'NewsreaderLocal', 'Songti SC', 'Noto Serif SC', 'STSong', Georgia, serif";
+
 function measureCurvedGlyphs(
   text: string,
   fontSize: number,
@@ -36,7 +39,7 @@ function measureCurvedGlyphs(
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
     if (ctx) {
-      ctx.font = `485 ${fontSize}px 'NewsreaderLocal', 'Songti SC', Georgia, serif`;
+      ctx.font = `485 ${fontSize}px ${FONT_STACK}`;
       const extraTrack = fontSize * trackingEm;
       let cursor = 0;
       for (let i = 0; i < chars.length; i++) {
@@ -123,19 +126,23 @@ export const OpusTypography: React.FC<OpusTypographyProps> = ({
   const copy = textGroup === "none" ? "" : typo.acts[textGroup] ?? "";
   const isClosing = textGroup === "closing";
 
-  const continuousFontSize = interpolate(
+  const hasCjk = CJK_RE.test(copy);
+  const rawContinuousSize = interpolate(
     globalFrame,
     [typo.startFrame, typo.endFrame],
     [typo.startPx, typo.endPx],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
   );
+  const continuousFontSize = hasCjk ? Math.min(rawContinuousSize * 0.88, 198) : rawContinuousSize;
 
-  const trackingEm = interpolate(
-    globalFrame,
-    [typo.startFrame, typo.endFrame],
-    [-0.014, -0.028],
-    { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
-  );
+  const trackingEm = hasCjk
+    ? 0.045
+    : interpolate(
+        globalFrame,
+        [typo.startFrame, typo.endFrame],
+        [-0.014, -0.028],
+        { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
+      );
 
   const baselineY = activeSlot?.baselineY ?? (isClosing ? 368 : 520);
 
@@ -183,10 +190,10 @@ export const OpusTypography: React.FC<OpusTypographyProps> = ({
           y={baselineY}
           textAnchor="middle"
           fill={fillColor}
-          fontFamily="'NewsreaderLocal', 'Songti SC', Georgia, serif"
-          fontSize={94}
-          fontWeight={480}
-          letterSpacing="-0.015em"
+          fontFamily={FONT_STACK}
+          fontSize={hasCjk ? 102 : 94}
+          fontWeight={hasCjk ? 500 : 480}
+          letterSpacing={hasCjk ? "0.14em" : "-0.015em"}
           style={{
             fontVariationSettings: "'opsz' 26, 'wght' 480",
             fontKerning: "normal",
@@ -227,9 +234,9 @@ export const OpusTypography: React.FC<OpusTypographyProps> = ({
             y={0}
             textAnchor="middle"
             fill={fillColor}
-            fontFamily="'NewsreaderLocal', 'Songti SC', Georgia, serif"
+            fontFamily={FONT_STACK}
             fontSize={continuousFontSize}
-            fontWeight={485}
+            fontWeight={hasCjk ? 500 : 485}
             transform={`translate(${g.x.toFixed(2)}, ${g.y.toFixed(2)}) rotate(${g.deg.toFixed(3)})`}
             style={{
               fontVariationSettings: `'opsz' ${opsz}, 'wght' 485`,

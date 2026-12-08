@@ -10,8 +10,10 @@ type RawSlotRow = [
   baselineY?: number
 ];
 
+export type PresetKey = "36" | "28" | "26" | "24";
+
 export interface TimelinePresetSpec {
-  id: "36" | "26";
+  id: PresetKey;
   label: string;
   totalFrames: number;
   typeStartFrame: number;
@@ -19,7 +21,7 @@ export interface TimelinePresetSpec {
   rows: RawSlotRow[];
 }
 
-export const TIMELINE_PRESETS: Record<"36" | "26", TimelinePresetSpec> = {
+export const TIMELINE_PRESETS: Record<PresetKey, TimelinePresetSpec> = {
   "36": {
     id: "36",
     label: "36 卡 · 24.04s 经典四幕",
@@ -65,56 +67,133 @@ export const TIMELINE_PRESETS: Record<"36" | "26", TimelinePresetSpec> = {
       [477, "终幕收尾","closing", "closing", "4.17s 宁静落版",   "19.88s–24.04s：骤静落版 + 0° 水平居中主标题", 368],
     ],
   },
+  "28": {
+    id: "28",
+    label: "28 卡 · 20.00s 高潮连击",
+    totalFrames: 480,
+    typeStartFrame: 208,
+    typeEndFrame: 383,
+    rows: [
+      [0,   "开篇",    "none",    "heavy",   "开篇主音 1.29s",   "0.00s–1.29s：开篇定调长镜"],
+      [31,  "第一幕",  "none",    "long",    "黄金长镜 1.04s",   "1.29s–2.33s：第一拍长镜"],
+      [56,  "第一幕",  "none",    "long",    "黄金长镜 1.04s",   "2.33s–3.38s：第二拍长镜"],
+      [81,  "第一幕",  "none",    "long",    "蓄力长镜 1.04s",   "3.38s–4.42s：蓄力迎大入鼓"],
+      [106, "第二幕",  "none",    "heavy",   "二幕大入鼓 0.54s", "4.42s–4.96s：前段最强鼓点"],
+      [119, "第二幕",  "none",    "mid",     "硬鼓点 0.54s",     "4.96s–5.50s：中速推进"],
+      [132, "第二幕",  "none",    "heavy",   "强鼓点 0.67s",     "5.50s–6.17s：二幕最长呼吸位"],
+      [148, "第二幕",  "none",    "mid",     "硬鼓点 0.42s",     "6.17s–6.58s：提速切入"],
+      [158, "第二幕",  "none",    "heavy",   "强鼓点 0.50s",     "6.58s–7.08s：重拍推进"],
+      [170, "第二幕",  "none",    "heavy",   "强鼓点 0.54s",     "7.08s–7.62s：重拍推进"],
+      [183, "第二幕",  "none",    "normal",  "推进拍 0.54s",     "7.62s–8.17s：蓄力"],
+      [196, "第二幕",  "none",    "mid",     "起字前导 0.50s",   "8.17s–8.67s：下一拍大重击起字"],
+      [208, "第三幕A", "act3_a",  "heavy",   "起字重击 0.50s",   "8.67s–9.17s：炸出首段弧字", 516],
+      [220, "第三幕A", "act3_a",  "mid",     "节奏拍 0.62s",     "9.17s–9.79s：清晰推进", 516],
+      [235, "第三幕A", "act3_a",  "mid",     "推进拍 0.50s",     "9.79s–10.29s：弧字放大", 516],
+      [247, "第三幕A", "act3_a",  "normal",  "过渡拍 0.42s",     "10.29s–10.71s：切入第二段字", 516],
+      [257, "第三幕B", "act3_b",  "heavy",   "切字长王炸 0.96s", "10.71s–11.67s：切入第二段字长镜", 512],
+      [280, "第三幕B", "act3_b",  "heavy",   "强拍转折 0.33s",   "11.67s–12.00s：快速转折", 516],
+      [288, "第三幕B", "act3_b",  "long",    "高潮蓄力 0.88s",   "12.00s–12.88s：蓄力引爆第三段字", 514],
+      [309, "第三幕C", "act3_c",  "heavy",   "主高潮起爆 0.33s", "12.88s–13.21s：主高潮起爆", 516],
+      [317, "第三幕C", "act3_c",  "heavy",   "高潮连击 0.33s",   "13.21s–13.54s：高能连击", 516],
+      [325, "第三幕C", "act3_c",  "mid",     "高潮推进 0.54s",   "13.54s–14.08s：强峰推进", 516],
+      [338, "第三幕C", "act3_c",  "heavy",   "强鼓提速 0.33s",   "14.08s–14.42s：提速冲刺", 516],
+      [346, "第三幕C", "act3_c",  "heavy",   "高能重击 0.58s",   "14.42s–15.00s：冲刺前重击", 516],
+      [360, "冲刺",    "act3_c",  "heavy",   "巅峰连砸 0.33s",   "15.00s–15.33s：巅峰连砸", 516],
+      [368, "冲刺",    "act3_c",  "flash",   "全片最高峰 0.29s", "15.33s–15.62s：全曲最高峰", 516],
+      [375, "高潮落点","act3_c",  "heavy",   "终极重砸 0.38s",   "15.62s–16.00s：终极重砸戛然而止", 516],
+      [384, "终幕收尾","closing", "closing", "4.00s 宁静落版",   "16.00s–20.00s：骤静落版 + 水平居中主标题", 368],
+    ],
+  },
   "26": {
     id: "26",
-    label: "26 卡 · 24.04s 舒展精编",
-    totalFrames: 577,
-    typeStartFrame: 279,
-    typeEndFrame: 476,
+    label: "26 卡 · 20.00s 黄金鼓点",
+    totalFrames: 480,
+    typeStartFrame: 208,
+    typeEndFrame: 383,
     rows: [
-      [0,   "开篇",    "none",    "heavy",   "开篇主音 2.29s",   "0.00s–2.29s：舒展电影开篇"],
-      [55,  "第一幕",  "none",    "long",    "黄金长镜 1.04s",   "2.29s–3.33s：首拍 1.04s 呼吸长镜"],
-      [80,  "第一幕",  "none",    "long",    "黄金长镜 1.04s",   "3.33s–4.38s：第二拍 1.04s 呼吸长镜"],
-      [105, "第一幕",  "none",    "long",    "黄金长镜 1.04s",   "4.38s–5.42s：第三拍 1.04s 呼吸长镜"],
-      [130, "第一幕",  "none",    "mid",     "抬升长镜 1.04s",   "5.42s–6.46s：迎二幕入鼓"],
-      [155, "第二幕",  "none",    "mid",     "二幕加速 1.00s",   "6.46s–7.46s：舒展双拍推进"],
-      [179, "第二幕",  "none",    "mid",     "鼓点重击 1.04s",   "7.46s–8.50s：双拍重击"],
-      [204, "第二幕",  "none",    "mid",     "中重拍 1.04s",     "8.50s–9.54s：稳健推进"],
-      [229, "第二幕",  "none",    "heavy",   "强重拍 1.04s",     "9.54s–10.58s：蓄力迎强锣"],
-      [254, "第二幕",  "none",    "heavy",   "强锣爆闪 0.50s",   "10.58s–11.08s：全片最强锣声爆点"],
-      [266, "第二幕",  "none",    "normal",  "起字前导 0.54s",   "11.08s–11.62s：锣声余韵"],
-      [279, "第三幕A", "act3_a",  "heavy",   "起字重拍 1.00s",   "11.62s–12.62s：首段弧字", 498],
-      [303, "第三幕A", "act3_a",  "mid",     "起字推进 0.54s",   "12.62s–13.17s：推进", 526],
-      [316, "第三幕A", "act3_a",  "mid",     "急切过渡 0.50s",   "13.17s–13.67s：切入第二段字", 518],
-      [328, "第三幕B", "act3_b",  "heavy",   "切字长镜 1.04s",   "13.67s–14.71s：黄金长镜", 506],
-      [353, "第三幕B", "act3_b",  "mid",     "推进重拍 0.50s",   "14.71s–15.21s：蓄能", 524],
-      [365, "第三幕B", "act3_b",  "normal",  "高潮前夜 0.46s",   "15.21s–15.67s：迎主高潮", 524],
-      [376, "第三幕C", "act3_c",  "heavy",   "主高潮爆点 0.58s", "15.67s–16.25s：主高潮砸落", 520],
-      [390, "第三幕C", "act3_c",  "normal",  "高潮连击 0.46s",   "16.25s–16.71s：连击", 520],
-      [401, "第三幕C", "act3_c",  "mid",     "高潮重拍 0.50s",   "16.71s–17.21s：强鼓", 518],
-      [413, "第三幕C", "act3_c",  "heavy",   "入狂飙拍 0.46s",   "17.21s–17.67s：入冲刺", 516],
-      [424, "冲刺",    "act3_c",  "heavy",   "冲刺重拍 0.46s",   "17.67s–18.12s：冲刺第一击", 518],
-      [435, "冲刺",    "act3_c",  "flash",   "冲刺快切 0.42s",   "18.12s–18.54s：冲刺第二击", 518],
-      [445, "冲刺",    "act3_c",  "heavy",   "冲刺强鼓 0.46s",   "18.54s–19.00s：冲刺第三击", 520],
-      [456, "高潮落点","act3_c",  "heavy",   "终极重砸 0.88s",   "19.00s–19.88s：终极收束重砸", 516],
-      [477, "终幕收尾","closing", "closing", "4.17s 宁静落版",   "19.88s–24.04s：骤静落版 + 0° 水平居中主标题", 368],
+      [0,   "开篇",    "none",    "heavy",   "开篇主音 1.29s",   "0.00s–1.29s：开篇定调（强推真视频）"],
+      [31,  "第一幕",  "none",    "long",    "黄金长镜 1.04s",   "1.29s–2.33s：第一拍长镜"],
+      [56,  "第一幕",  "none",    "long",    "黄金长镜 1.04s",   "2.33s–3.38s：第二拍长镜"],
+      [81,  "第一幕",  "none",    "long",    "蓄力长镜 1.04s",   "3.38s–4.42s：蓄力迎大入鼓"],
+      [106, "第二幕",  "none",    "heavy",   "二幕大入鼓 0.54s", "4.42s–4.96s：前段最强鼓点"],
+      [119, "第二幕",  "none",    "mid",     "硬鼓点 0.54s",     "4.96s–5.50s：中速推进"],
+      [132, "第二幕",  "none",    "heavy",   "强鼓点 0.67s",     "5.50s–6.17s：二幕最长呼吸位"],
+      [148, "第二幕",  "none",    "mid",     "硬鼓点 0.42s",     "6.17s–6.58s：提速切入"],
+      [158, "第二幕",  "none",    "heavy",   "强鼓点 0.50s",     "6.58s–7.08s：重拍推进"],
+      [170, "第二幕",  "none",    "heavy",   "强鼓点 0.54s",     "7.08s–7.62s：重拍推进"],
+      [183, "第二幕",  "none",    "normal",  "推进拍 0.54s",     "7.62s–8.17s：稳健推进"],
+      [196, "第二幕",  "none",    "mid",     "起字前导 0.50s",   "8.17s–8.67s：下一拍大重击起字"],
+      [208, "第三幕A", "act3_a",  "heavy",   "起字重击 0.50s",   "8.67s–9.17s：炸出首段弧字", 516],
+      [220, "第三幕A", "act3_a",  "mid",     "节奏拍 0.62s",     "9.17s–9.79s：清晰舒展", 516],
+      [235, "第三幕A", "act3_a",  "long",    "起字长呼吸 0.92s", "9.79s–10.71s：极具电影感长呼吸", 514],
+      [257, "第三幕B", "act3_b",  "heavy",   "切字长王炸 0.96s", "10.71s–11.67s：切入第二段字真视频位", 512],
+      [280, "第三幕B", "act3_b",  "heavy",   "强拍转折 0.33s",   "11.67s–12.00s：快速转折", 516],
+      [288, "第三幕B", "act3_b",  "long",    "高潮蓄力 0.88s",   "12.00s–12.88s：蓄力引爆主高潮", 514],
+      [309, "第三幕C", "act3_c",  "heavy",   "主高潮起爆 0.67s", "12.88s–13.54s：全片最强瞬态起爆", 516],
+      [325, "第三幕C", "act3_c",  "mid",     "高潮推进 0.54s",   "13.54s–14.08s：强峰推进", 516],
+      [338, "第三幕C", "act3_c",  "heavy",   "强鼓提速 0.33s",   "14.08s–14.42s：强峰加速", 516],
+      [346, "第三幕C", "act3_c",  "heavy",   "高能重击 0.58s",   "14.42s–15.00s：强峰重击", 516],
+      [360, "冲刺",    "act3_c",  "heavy",   "巅峰连砸 0.33s",   "15.00s–15.33s：冲刺连砸", 516],
+      [368, "冲刺",    "act3_c",  "flash",   "全片最高峰 0.29s", "15.33s–15.62s：全曲最高峰", 516],
+      [375, "高潮落点","act3_c",  "heavy",   "终极重砸 0.38s",   "15.62s–16.00s：终极重砸戛然而止", 516],
+      [384, "终幕收尾","closing", "closing", "4.00s 宁静落版",   "16.00s–20.00s：骤静落版 + 水平居中主标题", 368],
+    ],
+  },
+  "24": {
+    id: "24",
+    label: "24 卡 · 20.00s 舒展大片",
+    totalFrames: 480,
+    typeStartFrame: 208,
+    typeEndFrame: 383,
+    rows: [
+      [0,   "开篇",    "none",    "heavy",   "开篇主音 1.29s",   "0.00s–1.29s：电影级舒展起势"],
+      [31,  "第一幕",  "none",    "long",    "黄金长镜 1.04s",   "1.29s–2.33s：第一拍长镜"],
+      [56,  "第一幕",  "none",    "long",    "黄金长镜 1.04s",   "2.33s–3.38s：第二拍长镜"],
+      [81,  "第一幕",  "none",    "long",    "蓄力长镜 1.04s",   "3.38s–4.42s：迎二幕大入鼓"],
+      [106, "第二幕",  "none",    "heavy",   "二幕大入鼓 0.54s", "4.42s–4.96s：强鼓入场"],
+      [119, "第二幕",  "none",    "mid",     "硬鼓点 0.54s",     "4.96s–5.50s：中速推进"],
+      [132, "第二幕",  "none",    "heavy",   "强鼓点 0.67s",     "5.50s–6.17s：呼吸位"],
+      [148, "第二幕",  "none",    "mid",     "硬鼓点 0.42s",     "6.17s–6.58s：提速"],
+      [158, "第二幕",  "none",    "heavy",   "强鼓点 0.50s",     "6.58s–7.08s：重拍"],
+      [170, "第二幕",  "none",    "heavy",   "强鼓点 0.54s",     "7.08s–7.62s：重拍"],
+      [183, "第二幕",  "none",    "long",    "起字长蓄力 1.04s", "7.62s–8.67s：整整 1.04s 长蓄力迎大炸点"],
+      [208, "第三幕A", "act3_a",  "heavy",   "起字重击 0.50s",   "8.67s–9.17s：炸出首段弧字", 516],
+      [220, "第三幕A", "act3_a",  "mid",     "节奏拍 0.62s",     "9.17s–9.79s：推进", 516],
+      [235, "第三幕A", "act3_a",  "long",    "起字长呼吸 0.92s", "9.79s–10.71s：舒展长镜", 514],
+      [257, "第三幕B", "act3_b",  "heavy",   "切字超长位 1.29s", "10.71s–12.00s：1.29s 大片级真视频位", 512],
+      [288, "第三幕B", "act3_b",  "long",    "高潮蓄力 0.88s",   "12.00s–12.88s：蓄力引爆主高潮", 514],
+      [309, "第三幕C", "act3_c",  "heavy",   "主高潮起爆 0.67s", "12.88s–13.54s：主高潮起爆", 516],
+      [325, "第三幕C", "act3_c",  "mid",     "高潮推进 0.54s",   "13.54s–14.08s：强峰推进", 516],
+      [338, "第三幕C", "act3_c",  "heavy",   "强鼓提速 0.33s",   "14.08s–14.42s：提速", 516],
+      [346, "第三幕C", "act3_c",  "heavy",   "高能重击 0.58s",   "14.42s–15.00s：强峰重击", 516],
+      [360, "冲刺",    "act3_c",  "heavy",   "巅峰连砸 0.33s",   "15.00s–15.33s：巅峰冲刺", 516],
+      [368, "冲刺",    "act3_c",  "flash",   "全片最高峰 0.29s", "15.33s–15.62s：全曲最高峰", 516],
+      [375, "高潮落点","act3_c",  "heavy",   "终极重砸 0.38s",   "15.62s–16.00s：终极重砸戛然而止", 516],
+      [384, "终幕收尾","closing", "closing", "4.00s 宁静落版",   "16.00s–20.00s：骤静落版 + 水平居中主标题", 368],
     ],
   },
 };
 
-export function buildTimelineSlots(presetId: "36" | "26"): TimelineSlot[] {
+export function buildTimelineSlots(presetId: PresetKey, overrideTotalFrames?: number): TimelineSlot[] {
   const spec = TIMELINE_PRESETS[presetId];
+  const scale = overrideTotalFrames && overrideTotalFrames > 120 ? overrideTotalFrames / spec.totalFrames : 1;
+  const finalTotal = overrideTotalFrames && overrideTotalFrames > 120 ? overrideTotalFrames : spec.totalFrames;
+
+  const starts = spec.rows.map((r, i) => (i === 0 ? 0 : Math.round(r[0] * scale)));
   return spec.rows.map((row, idx) => {
-    const [startFrame, act, textGroup, beatLevel, beatLabel, tip, baselineY] = row;
-    const nextStart = idx + 1 < spec.rows.length ? spec.rows[idx + 1][0] : spec.totalFrames;
+    const [, act, textGroup, beatLevel, beatLabel, tip, baselineY] = row;
+    const startFrame = starts[idx];
+    const nextStart = idx + 1 < starts.length ? starts[idx + 1] : finalTotal;
+    const durationFrames = Math.max(4, nextStart - startFrame);
+    const durSec = (durationFrames / 24).toFixed(2);
     return {
       slotIndex: idx + 1,
       startFrame,
-      durationFrames: Math.max(1, nextStart - startFrame),
+      durationFrames,
       act,
       textGroup,
       beatLevel,
-      beatLabel,
+      beatLabel: scale === 1 ? beatLabel : `${act} ${durSec}s`,
       tip,
       baselineY,
     };

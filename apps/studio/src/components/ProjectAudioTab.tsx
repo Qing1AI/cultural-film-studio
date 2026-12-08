@@ -1,8 +1,15 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Copy, Pause, Play, Sparkles, Upload } from "lucide-react";
-import { MUSIC_PROMPT_TEMPLATES, TIMELINE_PRESETS } from "@shared/presets";
+import { ChevronDown, ChevronRight, Copy, FolderOpen, Pause, Play, Sparkles, Upload, Wand2 } from "lucide-react";
+import { MUSIC_PROMPT_TEMPLATES, TIMELINE_PRESETS, type PresetKey } from "@shared/presets";
 import type { ProjectData } from "@shared/schema";
-import { masterAudio, uploadAudio, uploadWatermark } from "../lib/api";
+import {
+  autoAlignBeats,
+  masterAudio,
+  openProjectFolder,
+  uploadAudio,
+  uploadWatermark,
+  type ProjectDetailResponse,
+} from "../lib/api";
 
 interface Props {
   project: ProjectData;
@@ -11,8 +18,8 @@ interface Props {
   onTogglePlay: () => void;
   onSeekToSec: (sec: number, autoplay?: boolean) => void;
   onUpdateProject: (updater: (p: ProjectData) => ProjectData) => void;
-  onReplaceProject: (p: ProjectData, nextWave?: number[]) => void;
-  onSwitchPreset: (presetId: "36" | "26") => void;
+  onReplaceDetail: (detail: ProjectDetailResponse) => void;
+  onSwitchPreset: (presetId: PresetKey) => void;
   onOpenNewProject: () => void;
   onToast: (msg: string) => void;
 }
@@ -24,7 +31,7 @@ export const ProjectAudioTab: React.FC<Props> = ({
   onTogglePlay,
   onSeekToSec,
   onUpdateProject,
-  onReplaceProject,
+  onReplaceDetail,
   onSwitchPreset,
   onOpenNewProject,
   onToast,
@@ -35,9 +42,34 @@ export const ProjectAudioTab: React.FC<Props> = ({
   const darkLogoInputRef = useRef<HTMLInputElement | null>(null);
   const [busyMaster, setBusyMaster] = useState(false);
   const [busyAudio, setBusyAudio] = useState(false);
-  const [showPrompts, setShowPrompts] = useState(false);
+  const [busyBeats, setBusyBeats] = useState(false);
 
-  const totalSec = project.canvas.totalFrames / (project.canvas.fps || 24);
+  const customPrompts = project.directorPlan?.musicPrompts || [];
+  const hasDirectorPlan = Boolean(
+    project.directorPlan?.logline ||
+      project.directorPlan?.visualTone ||
+      (project.directorPlan?.acts && project.directorPlan.acts.length > 0)
+  );
+
+  const [showPlan, setShowPlan] = useState(true);
+  const [showPrompts, setShowPrompts] = useState(customPrompts.length > 0);
+  const [showBuiltinTemplates, setShowBuiltinTemplates] = useState(customPrompts.length === 0);
+  const [alignPreset, setAlignPreset] = useState<PresetKey>(
+    (["36", "28", "26", "24"] as PresetKey[]).includes(project.audio.activePresetId as PresetKey)
+      ? (project.audio.activePresetId as PresetKey)
+      : "36"
+  );
+  const [alignDurMode, setAlignDurMode] = useState<"auto" | "20" | "24" | "full">("auto");
+
+  useEffect(() => {
+    if (customPrompts.length > 0) {
+      setShowPrompts(true);
+    }
+  }, [project.meta.id, customPrompts.length]);
+
+  const fps = project.canvas.fps || 24;
+  const totalSec = project.canvas.totalFrames / fps;
+  const audioDur = project.audio.durationSec || totalSec;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -73,7 +105,9 @@ export const ProjectAudioTab: React.FC<Props> = ({
       ctx.fillRect(x + 0.5, y, Math.max(1.5, barW - 1.2), bh);
     }
 
-    const fps = project.canvas.fps || 24;
+    const firstTextSlot = project.slots.find((s) => s.textGroup === "act3_a");
+    const firstAct3CSlot = project.slots.find((s) => s.textGroup === "act3_c");
+
     project.slots.forEach((s) => {
       const startSec = s.startFrame / fps;
       const x = (startSec / Math.max(0.1, totalSec)) * w;
@@ -92,18 +126,22 @@ export const ProjectAudioTab: React.FC<Props> = ({
       ctx.lineTo(x, h);
       ctx.stroke();
 
-      if (s.slotIndex === 14 || s.slotIndex === 16 || s.slotIndex === 23 || s.textGroup === "closing") {
+      const isTextStart = firstTextSlot && s.slotIndex === firstTextSlot.slotIndex;
+      const isClimax = firstAct3CSlot && s.slotIndex === firstAct3CSlot.slotIndex;
+      const isClosing = s.textGroup === "closing";
+      const isGong = project.slots.length === 36 && s.slotIndex === 14;
+
+      if (isGong || isTextStart || isClimax || isClosing) {
         ctx.fillStyle = col;
         ctx.font = "600 10px ui-monospace, Menlo, monospace";
-        const tag =
-          s.slotIndex === 14
-            ? "#14 强锣"
-            : s.slotIndex === 16
-              ? "#16 起字"
-              : s.slotIndex === 23
-                ? "#23 主高潮"
-                : `#${s.slotIndex} 落版`;
-        const labelY = s.slotIndex === 16 ? 26 : 13;
+        const tag = isGong
+          ? "#14 强锣"
+          : isTextStart
+            ? `#${s.slotIndex} 起字`
+            : isClimax
+              ? `#${s.slotIndex} 主高潮`
+              : `#${s.slotIndex} 落版`;
+        const labelY = isTextStart ? 26 : 13;
         ctx.fillText(tag, Math.min(w - 58, x + 4), labelY);
       }
     });
@@ -115,7 +153,7 @@ export const ProjectAudioTab: React.FC<Props> = ({
     ctx.moveTo(px, 0);
     ctx.lineTo(px, h);
     ctx.stroke();
-  }, [waveform, project.slots, project.canvas, audioState.currentTime, totalSec]);
+  }, [waveform, project.slots, project.canvas, audioState.currentTime, totalSec, fps]);
 
   const handleAudioUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -123,8 +161,10 @@ export const ProjectAudioTab: React.FC<Props> = ({
     setBusyAudio(true);
     try {
       const res = await uploadAudio(project.meta.id, file);
-      onReplaceProject(res.project, res.waveform);
-      onToast(`已导入配乐并提取实时波形（时长 ${res.project.audio.durationSec.toFixed(2)}s）`);
+      onReplaceDetail(res);
+      onToast(
+        `已导入配乐（${res.project.audio.durationSec.toFixed(2)}s），已自动适配成片时长并吸附真鼓点！`
+      );
     } catch (err) {
       onToast(`配乐上传失败：${err instanceof Error ? err.message : String(err)}`);
     } finally {
@@ -133,11 +173,36 @@ export const ProjectAudioTab: React.FC<Props> = ({
     }
   };
 
+  const handleAutoAlignBeats = async () => {
+    setBusyBeats(true);
+    try {
+      const targetSec =
+        alignDurMode === "20"
+          ? 20
+          : alignDurMode === "24"
+            ? 24.04
+            : alignDurMode === "full"
+              ? Math.min(30, audioDur)
+              : undefined;
+      const res = await autoAlignBeats(project.meta.id, alignPreset, targetSec);
+      onReplaceDetail(res);
+      onToast(
+        `已按真实鼓点瞬态自动对齐 ${res.snappedCount} 处切点（${res.project.slots.length} 卡 · ${(
+          res.totalFrames / fps
+        ).toFixed(2)}s）`
+      );
+    } catch (err) {
+      onToast(`真鼓点对齐失败：${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setBusyBeats(false);
+    }
+  };
+
   const handleMasterAudio = async () => {
     setBusyMaster(true);
     try {
       const res = await masterAudio(project.meta.id);
-      onReplaceProject(res.project, res.waveform);
+      onReplaceDetail(res);
       onToast(`已完成真实两遍 FFmpeg 响度母带化：${res.lufs} LUFS / ${res.truePeakDb} dBTP`);
     } catch (err) {
       onToast(`母带化失败：${err instanceof Error ? err.message : String(err)}`);
@@ -154,7 +219,7 @@ export const ProjectAudioTab: React.FC<Props> = ({
     if (!file) return;
     try {
       const res = await uploadWatermark(project.meta.id, file, variant);
-      onReplaceProject(res.project);
+      onReplaceDetail(res);
       onToast(`已上传成片${variant === "lightBg" ? "亮景墨色" : "暗景白色"}水印 Logo`);
     } catch (err) {
       onToast(`水印上传失败：${err instanceof Error ? err.message : String(err)}`);
@@ -165,6 +230,115 @@ export const ProjectAudioTab: React.FC<Props> = ({
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      {/* Director Treatment / Plan Card (replaces ad-hoc external plan.html!) */}
+      <div className="panel" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <div
+          className="panel-header"
+          style={{ marginBottom: 0, cursor: "pointer" }}
+          onClick={() => setShowPlan((v) => !v)}
+        >
+          <div className="flex-row" style={{ gap: 8 }}>
+            {showPlan ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+            <div>
+              <h2 className="panel-title">
+                导演策划案 · Director Treatment
+                {hasDirectorPlan ? (
+                  <span className="badge badge-gold" style={{ marginLeft: 8 }}>
+                    已载入四幕方案
+                  </span>
+                ) : (
+                  <span className="badge" style={{ marginLeft: 8 }}>
+                    可由 AI 写入或手动填写
+                  </span>
+                )}
+              </h2>
+              <p className="panel-sub">
+                AI 导演生成的选题故事线、视觉色调与四幕结构直接展示在此处，无需额外生成 plan.html
+              </p>
+            </div>
+          </div>
+          <div className="flex-row" onClick={(e) => e.stopPropagation()}>
+            <button
+              className="btn btn-xs"
+              onClick={async () => {
+                try {
+                  await openProjectFolder(project.meta.id, "");
+                  onToast(`已在 Finder 打开 projects/${project.meta.id}/`);
+                } catch (err) {
+                  onToast(err instanceof Error ? err.message : String(err));
+                }
+              }}
+            >
+              <FolderOpen size={12} /> 打开项目目录
+            </button>
+          </div>
+        </div>
+
+        {showPlan && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            {hasDirectorPlan ? (
+              <>
+                {project.directorPlan.logline && (
+                  <div className="director-logline">{project.directorPlan.logline}</div>
+                )}
+                {project.directorPlan.visualTone && (
+                  <div className="info-box" style={{ fontSize: 12, color: "var(--text-2)", lineHeight: 1.65 }}>
+                    <strong style={{ color: "var(--text)" }}>影调与锁弧策略：</strong>
+                    {project.directorPlan.visualTone}
+                  </div>
+                )}
+                {project.directorPlan.acts.length > 0 && (
+                  <div className="acts-grid">
+                    {project.directorPlan.acts.map((act, i) => (
+                      <div key={i} className="act-card">
+                        <div className="flex-row" style={{ justifyContent: "space-between" }}>
+                          <strong style={{ fontSize: 13 }}>{act.title}</strong>
+                          <span className="badge mono">{act.range}</span>
+                        </div>
+                        <div style={{ fontSize: 12, color: "var(--text-2)", lineHeight: 1.55 }}>
+                          {act.summary}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="field-grid">
+                <div className="field">
+                  <label>一句话导演故事线 (logline)</label>
+                  <input
+                    className="input"
+                    placeholder="例如：循着一道自然宽弧，从古老非遗走到当代烟火..."
+                    value={project.directorPlan?.logline || ""}
+                    onChange={(e) =>
+                      onUpdateProject((p) => ({
+                        ...p,
+                        directorPlan: { ...p.directorPlan, logline: e.target.value },
+                      }))
+                    }
+                  />
+                </div>
+                <div className="field">
+                  <label>视觉影调与锁弧策略 (visualTone)</label>
+                  <input
+                    className="input"
+                    placeholder="例如：35mm 胶片微颗粒，建筑不掰弯，自然沙脊/树冠取弧..."
+                    value={project.directorPlan?.visualTone || ""}
+                    onChange={(e) =>
+                      onUpdateProject((p) => ({
+                        ...p,
+                        directorPlan: { ...p.directorPlan, visualTone: e.target.value },
+                      }))
+                    }
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
       <div className="grid-2">
         {/* Left: Waveform & Beat Presets */}
         <div className="panel" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -172,7 +346,7 @@ export const ProjectAudioTab: React.FC<Props> = ({
             <div>
               <h2 className="panel-title">配乐波形与真鼓点时间轴</h2>
               <p className="panel-sub">
-                支持拖入任意 MP3 / WAV / M4A 自动提取实时波形并执行两遍 FFmpeg <span className="mono">-14 LUFS</span> 母带化
+                上传任意 MP3 / WAV / M4A 后会自动适配成片时长、吸附真鼓点瞬态，支持两遍 <span className="mono">-14 LUFS</span> 母带化
               </p>
             </div>
             <div className="flex-row">
@@ -184,13 +358,13 @@ export const ProjectAudioTab: React.FC<Props> = ({
                 onChange={handleAudioUpload}
               />
               <button className="btn btn-xs" onClick={() => audioInputRef.current?.click()} disabled={busyAudio}>
-                <Upload size={12} /> {busyAudio ? "分析波形中..." : "上传本地配乐"}
+                <Upload size={12} /> {busyAudio ? "分析鼓点中..." : "上传本地配乐"}
               </button>
               <button
                 className={`btn btn-xs ${showPrompts ? "btn-gold-active" : ""}`}
                 onClick={() => setShowPrompts((v) => !v)}
               >
-                <Sparkles size={12} /> AI 配乐 Prompt
+                <Sparkles size={12} /> 配乐 Prompt{customPrompts.length ? ` (${customPrompts.length})` : ""}
               </button>
             </div>
           </div>
@@ -229,59 +403,163 @@ export const ProjectAudioTab: React.FC<Props> = ({
               <canvas ref={canvasRef}></canvas>
             </div>
 
+            {/* Smooth draggable audio scrubber */}
+            <div className="scrubber-row">
+              <span className="mono" style={{ fontSize: 10.5, color: "var(--text-3)", minWidth: 42 }}>
+                0.00s
+              </span>
+              <input
+                type="range"
+                className="audio-scrubber"
+                min="0"
+                max={Math.max(0.1, totalSec)}
+                step="0.02"
+                value={Math.min(totalSec, audioState.currentTime)}
+                onChange={(e) => onSeekToSec(Number(e.target.value), false)}
+              />
+              <span className="mono" style={{ fontSize: 10.5, color: "var(--text-3)", minWidth: 44, textAlign: "right" }}>
+                {totalSec.toFixed(2)}s
+              </span>
+            </div>
+
             <div className="flex-row" style={{ justifyContent: "space-between", fontSize: 11, color: "var(--text-2)" }}>
               <div className="flex-row" style={{ gap: 12 }}>
                 <span><strong style={{ color: "var(--accent)" }}>|</strong> 重拍/强锣/主爆点</span>
                 <span><strong style={{ color: "var(--violet)" }}>|</strong> 1s+ 真视频长镜位</span>
-                <span><strong style={{ color: "var(--sky)" }}>|</strong> 4.17s 宁静落版</span>
+                <span><strong style={{ color: "var(--sky)" }}>|</strong> 终幕宁静落版</span>
               </div>
-              <span className="mono">{project.audio.masteredFile || project.audio.sourceFile || "未载入音频"}</span>
+              <span className="mono">
+                {project.audio.masteredFile || project.audio.sourceFile || "未载入音频"}（曲长 {audioDur.toFixed(2)}s）
+              </span>
             </div>
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: "var(--text-2)" }}>
-              节奏槽位预设（实时联动第 04 步调序台并写入 <span className="mono">project.json</span>）
+          {/* 4 Presets + Real Drum-Onset Auto-Beat Alignment */}
+          <div className="info-box" style={{ gap: 10 }}>
+            <div className="flex-row" style={{ justifyContent: "space-between" }}>
+              <strong style={{ fontSize: 12.5 }}>节奏卡点预设与真鼓点自动吸附</strong>
+              <span className="badge mono">
+                当前：{project.slots.length} 卡 · {totalSec.toFixed(2)}s ({project.canvas.totalFrames}f)
+              </span>
             </div>
             <div className="flex-row">
-              {(["36", "26"] as const).map((key) => (
+              {(["36", "28", "26", "24"] as PresetKey[]).map((key) => (
                 <button
                   key={key}
-                  className={`btn ${project.audio.activePresetId === key ? "btn-active" : ""}`}
-                  onClick={() => onSwitchPreset(key)}
+                  className={`btn btn-xs ${project.audio.activePresetId === key ? "btn-active" : ""}`}
+                  onClick={() => {
+                    setAlignPreset(key);
+                    onSwitchPreset(key);
+                  }}
                 >
                   {TIMELINE_PRESETS[key].label}
                 </button>
               ))}
             </div>
+            <div className="divider"></div>
+            <div className="flex-row" style={{ justifyContent: "space-between" }}>
+              <div className="flex-row" style={{ gap: 6 }}>
+                <span style={{ fontSize: 11.5, color: "var(--text-2)" }}>换新曲后一键自动卡拍：</span>
+                <select
+                  className="select"
+                  style={{ width: "auto", padding: "4px 8px", fontSize: 11.5 }}
+                  value={alignPreset}
+                  onChange={(e) => setAlignPreset(e.target.value as PresetKey)}
+                >
+                  <option value="36">36 卡（极速狂飙）</option>
+                  <option value="28">28 卡（高潮连击）</option>
+                  <option value="26">26 卡（黄金鼓点）</option>
+                  <option value="24">24 卡（舒展大片）</option>
+                </select>
+                <select
+                  className="select"
+                  style={{ width: "auto", padding: "4px 8px", fontSize: 11.5 }}
+                  value={alignDurMode}
+                  onChange={(e) => setAlignDurMode(e.target.value as "auto" | "20" | "24" | "full")}
+                >
+                  <option value="auto">按预设时长</option>
+                  <option value="20">裁至 20.0s</option>
+                  <option value="24">裁至 24.04s</option>
+                  <option value="full">适配全曲 ({Math.min(30, audioDur).toFixed(1)}s)</option>
+                </select>
+              </div>
+              <button
+                className="btn btn-accent btn-xs"
+                onClick={handleAutoAlignBeats}
+                disabled={busyBeats}
+              >
+                <Wand2 size={12} /> {busyBeats ? "FFmpeg 检拍吸附中..." : "按当前配乐自动对齐真鼓点"}
+              </button>
+            </div>
           </div>
 
+          {/* Music Prompts: Project-Specific First, Built-In Templates Second */}
           {showPrompts && (
             <div style={{ display: "flex", flexDirection: "column", gap: 10, paddingTop: 4 }}>
               <div className="divider"></div>
-              <div style={{ fontSize: 12, fontWeight: 700 }}>
-                内置硬瞬态配乐 Prompt 模板（已规避绵软弦乐与大混响禁词）
-              </div>
-              {MUSIC_PROMPT_TEMPLATES.map((tpl) => (
-                <div key={tpl.id} className="info-box">
+              {customPrompts.length > 0 && (
+                <>
                   <div className="flex-row" style={{ justifyContent: "space-between" }}>
-                    <strong style={{ fontSize: 12.5 }}>{tpl.title}</strong>
-                    <div className="flex-row">
-                      <span className="badge badge-gold">{tpl.engine}</span>
-                      <button
-                        className="btn btn-xs"
-                        onClick={() => {
-                          navigator.clipboard?.writeText(tpl.prompt);
-                          onToast(`已复制「${tpl.title}」Prompt`);
-                        }}
-                      >
-                        <Copy size={11} /> 复制
-                      </button>
-                    </div>
+                    <strong style={{ fontSize: 12.5, color: "var(--gold)" }}>
+                      本片专属定制配乐 Prompt（由 AI 导演随策划案写入）
+                    </strong>
+                    <span className="badge badge-gold">{customPrompts.length} 版可选</span>
                   </div>
-                  <div className="prompt-code">{tpl.prompt}</div>
-                </div>
-              ))}
+                  {customPrompts.map((tpl, idx) => (
+                    <div key={idx} className="info-box" style={{ borderColor: "var(--gold-border)" }}>
+                      <div className="flex-row" style={{ justifyContent: "space-between" }}>
+                        <strong style={{ fontSize: 12.5 }}>{tpl.title}</strong>
+                        <div className="flex-row">
+                          <span className="badge badge-gold">{tpl.engine}</span>
+                          <button
+                            className="btn btn-xs"
+                            onClick={() => {
+                              navigator.clipboard?.writeText(tpl.prompt);
+                              onToast(`已复制本片定制配乐「${tpl.title}」Prompt`);
+                            }}
+                          >
+                            <Copy size={11} /> 复制
+                          </button>
+                        </div>
+                      </div>
+                      <div className="prompt-code">{tpl.prompt}</div>
+                    </div>
+                  ))}
+                </>
+              )}
+
+              <div className="flex-row" style={{ justifyContent: "space-between", marginTop: 4 }}>
+                <span style={{ fontSize: 12, fontWeight: 700, color: "var(--text-2)" }}>
+                  通用硬瞬态配乐模板（已规避绵软弦乐与大混响禁词）
+                </span>
+                <button
+                  className="btn btn-ghost btn-xs"
+                  onClick={() => setShowBuiltinTemplates((v) => !v)}
+                >
+                  {showBuiltinTemplates ? "收起通用模板" : "展开通用模板 (3)"}
+                </button>
+              </div>
+              {showBuiltinTemplates &&
+                MUSIC_PROMPT_TEMPLATES.map((tpl) => (
+                  <div key={tpl.id} className="info-box">
+                    <div className="flex-row" style={{ justifyContent: "space-between" }}>
+                      <strong style={{ fontSize: 12.5 }}>{tpl.title}</strong>
+                      <div className="flex-row">
+                        <span className="badge">{tpl.engine}</span>
+                        <button
+                          className="btn btn-xs"
+                          onClick={() => {
+                            navigator.clipboard?.writeText(tpl.prompt);
+                            onToast(`已复制「${tpl.title}」Prompt`);
+                          }}
+                        >
+                          <Copy size={11} /> 复制
+                        </button>
+                      </div>
+                    </div>
+                    <div className="prompt-code">{tpl.prompt}</div>
+                  </div>
+                ))}
             </div>
           )}
         </div>
@@ -312,7 +590,7 @@ export const ProjectAudioTab: React.FC<Props> = ({
                 <label>画幅与帧率</label>
                 <input
                   className="input mono"
-                  value={`${project.canvas.width} × ${project.canvas.height} · ${project.canvas.fps}fps`}
+                  value={`${project.canvas.width} × ${project.canvas.height} · ${project.canvas.fps}fps · ${project.canvas.totalFrames}f`}
                   readOnly
                 />
               </div>
@@ -376,9 +654,9 @@ export const ProjectAudioTab: React.FC<Props> = ({
             </div>
 
             <div style={{ fontSize: 11.5, color: "var(--text-2)" }}>
-              字体：<span className="mono">Newsreader Variable (OFL 1.1)</span> · 连续线性放大{" "}
+              字体：<span className="mono">Newsreader Variable + Songti SC</span> · 连续线性放大{" "}
               <span className="mono">{project.typography.startPx}px → {project.typography.endPx}px</span> · 弧半径{" "}
-              <span className="mono">R={project.typography.arcRadius}px</span>
+              <span className="mono">R={project.typography.arcRadius}px</span>（支持中英文自动排版）
             </div>
           </div>
 

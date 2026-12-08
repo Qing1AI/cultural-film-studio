@@ -19,7 +19,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/Qing1AI/cultural-film-studio/releases"><img src="https://img.shields.io/badge/Version-v1.0.0-E85D2F?style=for-the-badge" alt="v1.0.0" /></a>
+  <a href="https://github.com/Qing1AI/cultural-film-studio/releases"><img src="https://img.shields.io/badge/Version-v1.1.0-E85D2F?style=for-the-badge" alt="v1.1.0" /></a>
   <img src="https://img.shields.io/badge/AI%20Agent-Claude%20Code%20%7C%20Cursor%20%7C%20Codex%20%7C%20Antigravity-9B7CE8?style=for-the-badge" alt="AI Agent Ready" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/Free%20Use-Commercial%20Videos%20OK-2EAD7B?style=for-the-badge" alt="Free Use Commercial Output OK" /></a>
 </p>

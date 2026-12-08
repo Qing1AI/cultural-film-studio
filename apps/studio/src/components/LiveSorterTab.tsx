@@ -1,52 +1,91 @@
 import React, { useMemo, useState } from "react";
-import { ArrowLeftRight, Compass, Pause, Play, RotateCcw, SkipBack } from "lucide-react";
-import { buildMasterArcSvgPath, type AssetItem, type ProjectData } from "@shared/schema";
+import {
+  ArrowLeftRight,
+  Compass,
+  Copy,
+  Lock,
+  Pause,
+  Play,
+  RotateCcw,
+  SkipBack,
+  Sliders,
+  Unlock,
+} from "lucide-react";
+import type { PresetKey } from "@shared/presets";
+import { buildMasterArcSvgPath, type AssetItem, type ProjectData, type TimelineSlot } from "@shared/schema";
 import { projectAssetUrl } from "../lib/api";
 import { TypographyOverlay } from "./TypographyOverlay";
 
 interface Props {
   project: ProjectData;
+  fileMtimes: Record<string, number>;
   audioState: { isPlaying: boolean; currentTime: number };
   activeSlotIdx: number;
   beatFlash: boolean;
   videoPoolRef: React.RefObject<HTMLDivElement | null>;
   onTogglePlay: () => void;
   onRestart: () => void;
+  onSeekToSec: (sec: number, autoplay?: boolean) => void;
   onSeekToSlot: (idx: number, autoplay?: boolean) => void;
   onAuditionSlot: (idx: number) => void;
-  onSwitchPreset: (presetId: "36" | "26") => void;
+  onSwitchPreset: (presetId: PresetKey) => void;
   onReorder: (fromIdx: number, toIdx: number, mode: "swap" | "insert") => void;
+  onResetOrder: () => void;
+  onUpdateAsset: (id: string, patch: Partial<AssetItem>) => void;
+  onUpdateSlot: (slotIndex: number, patch: Partial<TimelineSlot>) => void;
   canUndo: boolean;
   onUndo: () => void;
   onToast: (msg: string) => void;
 }
 
+function buildMediaTransform(cal?: AssetItem["calibration"]): React.CSSProperties {
+  if (!cal) return {};
+  const scale = cal.scale ?? 1.04;
+  const ox = cal.offsetX ?? 0;
+  const oy = cal.offsetY ?? 0;
+  // Convert 1920x1080 px offsets to percentage so both stage and cards scale identically
+  const txPct = (ox / 1920) * 100;
+  const tyPct = (oy / 1080) * 100;
+  return {
+    transform: `translate(${txPct.toFixed(2)}%, ${tyPct.toFixed(2)}%) scale(${scale.toFixed(3)})`,
+    transformOrigin: "50% 50%",
+  };
+}
+
 export const LiveSorterTab: React.FC<Props> = ({
   project,
+  fileMtimes,
   audioState,
   activeSlotIdx,
   beatFlash,
   videoPoolRef,
   onTogglePlay,
   onRestart,
+  onSeekToSec,
   onSeekToSlot,
   onAuditionSlot,
   onSwitchPreset,
   onReorder,
+  onResetOrder,
+  onUpdateAsset,
+  onUpdateSlot,
   canUndo,
   onUndo,
   onToast,
 }) => {
   const [sortMode, setSortMode] = useState<"swap" | "insert">("swap");
+  const [lockClosing, setLockClosing] = useState(true);
   const [showText, setShowText] = useState(true);
   const [showArc, setShowArc] = useState(false);
   const [highlightVeo, setHighlightVeo] = useState(false);
   const [dragFrom, setDragFrom] = useState<number | null>(null);
   const [dragOver, setDragOver] = useState<number | null>(null);
   const [playingCardId, setPlayingCardId] = useState<string | null>(null);
+  const [calibratingSlot, setCalibratingSlot] = useState<number | null>(null);
   const [jumpDrafts, setJumpDrafts] = useState<Record<number, string>>({});
 
   const fps = project.canvas.fps || 24;
+  const totalSec = project.canvas.totalFrames / fps;
   const arcPath = useMemo(
     () =>
       buildMasterArcSvgPath(
@@ -67,6 +106,7 @@ export const LiveSorterTab: React.FC<Props> = ({
   const activeCount = project.slots.length;
   const activeIds = project.order.slice(0, activeCount);
   const reserveIds = project.order.slice(activeCount);
+  const closingIdx = activeCount - 1;
 
   if (!project.assets.length || !activeIds.length) {
     return (
@@ -101,25 +141,63 @@ export const LiveSorterTab: React.FC<Props> = ({
   const watermarkSrc =
     curAsset.polarity === "L"
       ? project.exportWatermark.lightBgLogo
-        ? projectAssetUrl(project.meta.id, project.exportWatermark.lightBgLogo)
+        ? projectAssetUrl(
+            project.meta.id,
+            project.exportWatermark.lightBgLogo,
+            fileMtimes[project.exportWatermark.lightBgLogo]
+          )
         : "/shared-assets/brand/logo_ink.svg"
       : project.exportWatermark.darkBgLogo
-        ? projectAssetUrl(project.meta.id, project.exportWatermark.darkBgLogo)
+        ? projectAssetUrl(
+            project.meta.id,
+            project.exportWatermark.darkBgLogo,
+            fileMtimes[project.exportWatermark.darkBgLogo]
+          )
         : "/shared-assets/brand/logo_white.svg";
+
+  const safeReorder = (fromIdx: number, toIdx: number, mode: "swap" | "insert") => {
+    if (lockClosing && (fromIdx === closingIdx || toIdx === closingIdx)) {
+      onToast("终幕槽位已锁定（如需更换终幕，请先点击顶部「锁定终幕」解锁）");
+      return;
+    }
+    onReorder(fromIdx, toIdx, mode);
+  };
 
   const handleDropOn = (targetPos: number) => {
     if (dragFrom !== null && dragFrom !== targetPos) {
-      onReorder(dragFrom, targetPos, sortMode);
+      safeReorder(dragFrom, targetPos, sortMode);
     }
     setDragFrom(null);
     setDragOver(null);
   };
 
+  const handleCopyFinalOrder = () => {
+    const lines = [
+      `# 终排定稿单 · ${project.meta.title} (\`projects/${project.meta.id}/project.json\`)`,
+      `- 节奏预设：${project.slots.length} 卡 · ${totalSec.toFixed(2)}s (${project.canvas.totalFrames}f @ ${fps}fps)`,
+      `- 真视频覆盖：${activeVeoCount} 镜（占片长 ${veoPct}%）`,
+      `- 四幕文案：${typo.acts.act3_a} / ${typo.acts.act3_b} / ${typo.acts.act3_c} / ${typo.acts.closing}`,
+      "",
+      "## 槽位终排 (1 → N)",
+      ...project.slots.map((slot, idx) => {
+        const asset = assetsById[activeIds[idx]];
+        if (!asset) return "";
+        const copy = slot.textGroup === "none" ? "" : ` · 叠字“${typo.acts[slot.textGroup]}”`;
+        const veoTag = asset.motion?.videoFile ? ` · [真视频 ${asset.motion.playbackRate}×]` : "";
+        return `${String(slot.slotIndex).padStart(2, "0")}. 素材#${asset.id} ${asset.zhTitle}（${asset.polarity} · ${(slot.durationFrames / fps).toFixed(2)}s${copy}${veoTag}）`;
+      }),
+    ];
+    navigator.clipboard?.writeText(lines.filter(Boolean).join("\n"));
+    onToast("已复制当前完整排片定稿单，可直接发给 AI 执行渲染或复核！");
+  };
+
+  const stageCalStyle = buildMediaTransform(curAsset.calibration);
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       {/* Toolbar */}
       <div className="filter-bar">
-        <div className="flex-row">
+        <div className="flex-row" style={{ gap: 6 }}>
           <button className="btn btn-jade" onClick={onTogglePlay}>
             {audioState.isPlaying ? <Pause size={13} /> : <Play size={13} />}
             {audioState.isPlaying ? "暂停舞台 (Space)" : "从头试看全片"}
@@ -128,13 +206,13 @@ export const LiveSorterTab: React.FC<Props> = ({
             <SkipBack size={12} /> 重头
           </button>
           <div style={{ width: 1, height: 18, background: "var(--border-strong)" }}></div>
-          {(["36", "26"] as const).map((pk) => (
+          {(["36", "28", "26", "24"] as PresetKey[]).map((pk) => (
             <button
               key={pk}
               className={`btn btn-xs ${project.audio.activePresetId === pk ? "btn-active" : ""}`}
               onClick={() => onSwitchPreset(pk)}
             >
-              {pk} 卡{pk === "36" ? "（经典满编）" : "（精编 + 备选池）"}
+              {pk} 卡
             </button>
           ))}
           <div style={{ width: 1, height: 18, background: "var(--border-strong)" }}></div>
@@ -150,9 +228,17 @@ export const LiveSorterTab: React.FC<Props> = ({
           >
             插入顺移
           </button>
+          <button
+            className={`btn btn-xs ${lockClosing ? "btn-sky-active" : ""}`}
+            onClick={() => setLockClosing((v) => !v)}
+            title="开启后防止误拖改变终幕槽位"
+          >
+            {lockClosing ? <Lock size={11} /> : <Unlock size={11} />}
+            {lockClosing ? "终幕已锁" : "终幕解锁"}
+          </button>
         </div>
 
-        <div className="flex-row">
+        <div className="flex-row" style={{ gap: 6 }}>
           <button
             className={`btn btn-xs ${highlightVeo ? "btn-jade-active" : ""}`}
             onClick={() => setHighlightVeo((v) => !v)}
@@ -171,13 +257,24 @@ export const LiveSorterTab: React.FC<Props> = ({
           <button className="btn btn-xs" onClick={onUndo} disabled={!canUndo}>
             <RotateCcw size={12} /> 撤销
           </button>
+          <button className="btn btn-xs" onClick={onResetOrder} title="恢复素材默认 01→N 顺序">
+            重置默认序
+          </button>
+          <button className="btn btn-xs btn-gold-active" onClick={handleCopyFinalOrder}>
+            <Copy size={12} /> 复制排片单
+          </button>
         </div>
       </div>
 
       {/* Docked Live Cinema Stage */}
       <div className="stage-dock">
         <div className={`cinema-stage ${beatFlash ? "beat-flash" : ""}`}>
-          <img className="still-bg" src={projectAssetUrl(project.meta.id, curAsset.stillFile)} alt={curAsset.zhTitle} />
+          <img
+            className="still-bg"
+            style={stageCalStyle}
+            src={projectAssetUrl(project.meta.id, curAsset.stillFile, fileMtimes[curAsset.stillFile])}
+            alt={curAsset.zhTitle}
+          />
 
           <div className="vid-pool" ref={videoPoolRef}>
             {project.assets
@@ -186,7 +283,8 @@ export const LiveSorterTab: React.FC<Props> = ({
                 <video
                   key={a.id}
                   data-asset-id={a.id}
-                  src={projectAssetUrl(project.meta.id, a.motion.videoFile!)}
+                  style={buildMediaTransform(a.calibration)}
+                  src={projectAssetUrl(project.meta.id, a.motion.videoFile!, fileMtimes[a.motion.videoFile!])}
                   muted
                   playsInline
                   preload="auto"
@@ -231,13 +329,14 @@ export const LiveSorterTab: React.FC<Props> = ({
           <div className="stage-hud">
             <span>#{String(curSlot.slotIndex).padStart(2, "0")} / {activeCount}</span>
             <span style={{ color: "var(--gold)" }}>{audioState.currentTime.toFixed(2)}s</span>
+            <span style={{ color: "var(--text-2)" }}>f{String(curFrame).padStart(3, "0")}</span>
             {curAsset.motion?.videoFile && (
               <span style={{ color: "#4ADE80" }}>VEO {curAsset.motion.playbackRate}×</span>
             )}
           </div>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 11 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <div className="flex-row" style={{ justifyContent: "space-between" }}>
             <div>
               <strong style={{ fontSize: 14.5 }}>
@@ -272,20 +371,39 @@ export const LiveSorterTab: React.FC<Props> = ({
             })}
           </div>
 
+          {/* Smooth draggable audio scrubber right under the beat strip */}
+          <div className="scrubber-row">
+            <span className="mono" style={{ fontSize: 10.5, color: "var(--gold)", minWidth: 44 }}>
+              {audioState.currentTime.toFixed(2)}s
+            </span>
+            <input
+              type="range"
+              className="audio-scrubber"
+              min="0"
+              max={Math.max(0.1, totalSec)}
+              step="0.02"
+              value={Math.min(totalSec, audioState.currentTime)}
+              onChange={(e) => onSeekToSec(Number(e.target.value), false)}
+            />
+            <span className="mono" style={{ fontSize: 10.5, color: "var(--text-3)", minWidth: 88, textAlign: "right" }}>
+              {totalSec.toFixed(2)}s · {project.canvas.totalFrames}f
+            </span>
+          </div>
+
           <div className="flex-row" style={{ justifyContent: "space-between", fontSize: 11.5, color: "var(--text-2)" }}>
             <div className="flex-row" style={{ gap: 10 }}>
               <span><strong style={{ color: "var(--accent)" }}>■</strong> 强重拍/爆点</span>
               <span><strong style={{ color: "var(--violet)" }}>■</strong> 1s+ 长镜位</span>
-              <span><strong style={{ color: "var(--sky)" }}>■</strong> 4.17s 终幕</span>
+              <span><strong style={{ color: "var(--sky)" }}>■</strong> 终幕落版</span>
               <span><strong style={{ color: "#4ADE80" }}>▂</strong> 真视频</span>
             </div>
             <span className="mono">拖拽卡片即刻自动保存 project.json</span>
           </div>
 
-          <div className="info-box" style={{ padding: "9px 12px" }}>
-            <div style={{ fontSize: 11.5, color: "var(--text-2)", lineHeight: 1.6 }}>
-              <strong style={{ color: "var(--text)" }}>槽位锁死原则：</strong>
-              时长、重拍切点与四幕弧字绑定在固定槽位上，拖拽卡片只交换素材位置。点击单卡「听节拍」可精确试听该槽位配乐切片，完成后切至「05 渲染验收」直接出片。
+          <div className="info-box" style={{ padding: "8px 12px" }}>
+            <div style={{ fontSize: 11.5, color: "var(--text-2)", lineHeight: 1.55 }}>
+              <strong style={{ color: "var(--text)" }}>槽位锁死 + 构图微调：</strong>
+              时长、重拍与四幕弧字绑定在槽位上，拖拽卡片只换素材；点击卡片「微调」可实时校准单镜缩放、上下偏移与叠字基线，直接同步至 1080p 渲染引擎。
             </div>
           </div>
         </div>
@@ -295,7 +413,7 @@ export const LiveSorterTab: React.FC<Props> = ({
       <div className="flex-row" style={{ justifyContent: "space-between" }}>
         <strong style={{ fontSize: 14 }}>入选成片槽位（共 {activeCount} 卡）</strong>
         <span style={{ fontSize: 11.5, color: "var(--text-2)" }}>
-          当前模式：{sortMode === "swap" ? "互换位置（推荐）" : "插入顺移"}
+          当前模式：{sortMode === "swap" ? "互换位置（推荐）" : "插入顺移"} · {lockClosing ? "终幕槽位已锁定" : "终幕已解锁"}
         </span>
       </div>
 
@@ -311,6 +429,18 @@ export const LiveSorterTab: React.FC<Props> = ({
           const isDim = highlightVeo && !hasVeo;
           const startSec = slot.startFrame / fps;
           const endSec = (slot.startFrame + slot.durationFrames) / fps;
+          const isLockedCard = lockClosing && idx === closingIdx;
+          const isCalOpen = calibratingSlot === slot.slotIndex;
+
+          // Compute card overlay text size at slot midpoint
+          const midFrame = slot.startFrame + Math.floor(slot.durationFrames / 2);
+          const cardRamp = Math.min(
+            1,
+            Math.max(0, (midFrame - typo.startFrame) / Math.max(1, typo.endFrame - typo.startFrame))
+          );
+          const cardFontSize = typo.startPx + cardRamp * (typo.endPx - typo.startPx);
+          const cardInk: "white" | "black" = asset.polarity === "L" ? "black" : "white";
+          const cardCalStyle = buildMediaTransform(asset.calibration);
 
           return (
             <div
@@ -329,13 +459,25 @@ export const LiveSorterTab: React.FC<Props> = ({
               <div className="slot-top">
                 <div className="slot-row">
                   <div className="flex-row" style={{ gap: 5 }}>
-                    <span className="slot-num">#{String(slot.slotIndex).padStart(2, "0")}</span>
+                    <span className="slot-num">
+                      #{String(slot.slotIndex).padStart(2, "0")}
+                      {isLockedCard ? " 🔒" : ""}
+                    </span>
                     <span className="badge mono">{(slot.durationFrames / fps).toFixed(2)}s · {slot.durationFrames}f</span>
                     {slotCopy && <span className="badge badge-violet">“{slotCopy}”</span>}
                   </div>
-                  <button className="btn btn-xs" onClick={() => onAuditionSlot(idx)}>
-                    <Play size={10} /> 听节拍
-                  </button>
+                  <div className="flex-row" style={{ gap: 4 }}>
+                    <button
+                      className={`btn btn-xs ${isCalOpen ? "btn-gold-active" : "btn-ghost"}`}
+                      title="微调缩放、上下偏移与叠字基线"
+                      onClick={() => setCalibratingSlot((cur) => (cur === slot.slotIndex ? null : slot.slotIndex))}
+                    >
+                      <Sliders size={10} /> 微调
+                    </button>
+                    <button className="btn btn-xs" onClick={() => onAuditionSlot(idx)}>
+                      <Play size={10} /> 听节拍
+                    </button>
+                  </div>
                 </div>
                 <div className="slot-row">
                   <span
@@ -355,8 +497,11 @@ export const LiveSorterTab: React.FC<Props> = ({
 
               <div
                 className="drag-body"
-                draggable
-                onDragStart={() => setDragFrom(idx)}
+                draggable={!isLockedCard}
+                style={isLockedCard ? { cursor: "default" } : undefined}
+                onDragStart={() => {
+                  if (!isLockedCard) setDragFrom(idx);
+                }}
                 onDragEnd={() => {
                   setDragFrom(null);
                   setDragOver(null);
@@ -365,14 +510,20 @@ export const LiveSorterTab: React.FC<Props> = ({
                 <div className="frame-16x9" onClick={() => onSeekToSlot(idx, false)}>
                   {playingCardId === asset.id && hasVeo ? (
                     <video
-                      src={projectAssetUrl(project.meta.id, asset.motion.videoFile!)}
+                      style={cardCalStyle}
+                      src={projectAssetUrl(project.meta.id, asset.motion.videoFile!, fileMtimes[asset.motion.videoFile!])}
                       autoPlay
                       muted
                       loop
                       playsInline
                     ></video>
                   ) : (
-                    <img src={projectAssetUrl(project.meta.id, asset.stillFile)} alt={asset.zhTitle} loading="lazy" />
+                    <img
+                      style={cardCalStyle}
+                      src={projectAssetUrl(project.meta.id, asset.stillFile, fileMtimes[asset.stillFile])}
+                      alt={asset.zhTitle}
+                      loading="lazy"
+                    />
                   )}
                   {showArc && (
                     <svg className="overlay-svg" viewBox="0 0 1920 1080" preserveAspectRatio="none">
@@ -384,6 +535,17 @@ export const LiveSorterTab: React.FC<Props> = ({
                         strokeDasharray="16 10"
                       ></path>
                     </svg>
+                  )}
+                  {showText && slotCopy && (
+                    <TypographyOverlay
+                      text={slotCopy}
+                      isClosing={slot.textGroup === "closing"}
+                      ink={cardInk}
+                      fontSize={cardFontSize}
+                      baselineY={slot.baselineY}
+                      arcRadius={typo.arcRadius}
+                      show={true}
+                    />
                   )}
                   {hasVeo && (
                     <>
@@ -401,6 +563,78 @@ export const LiveSorterTab: React.FC<Props> = ({
                   )}
                 </div>
 
+                {/* Inline Calibration Drawer */}
+                {isCalOpen && (
+                  <div className="calibration-drawer" onClick={(e) => e.stopPropagation()}>
+                    <div className="cal-row">
+                      <span>缩放</span>
+                      <input
+                        type="range"
+                        min="0.95"
+                        max="1.35"
+                        step="0.01"
+                        value={asset.calibration?.scale ?? 1.04}
+                        onChange={(e) =>
+                          onUpdateAsset(asset.id, {
+                            calibration: { ...asset.calibration, scale: Number(e.target.value) },
+                          })
+                        }
+                      />
+                      <span className="mono">{(asset.calibration?.scale ?? 1.04).toFixed(2)}×</span>
+                    </div>
+                    <div className="cal-row">
+                      <span>上下偏移</span>
+                      <input
+                        type="range"
+                        min="-140"
+                        max="140"
+                        step="4"
+                        value={asset.calibration?.offsetY ?? 0}
+                        onChange={(e) =>
+                          onUpdateAsset(asset.id, {
+                            calibration: { ...asset.calibration, offsetY: Number(e.target.value) },
+                          })
+                        }
+                      />
+                      <span className="mono">{asset.calibration?.offsetY ?? 0}px</span>
+                    </div>
+                    {slot.textGroup !== "none" && (
+                      <div className="cal-row">
+                        <span>叠字基线</span>
+                        <input
+                          type="range"
+                          min="260"
+                          max="640"
+                          step="4"
+                          value={slot.baselineY ?? (slot.textGroup === "closing" ? 368 : 516)}
+                          onChange={(e) => onUpdateSlot(slot.slotIndex, { baselineY: Number(e.target.value) })}
+                        />
+                        <span className="mono">y={slot.baselineY ?? (slot.textGroup === "closing" ? 368 : 516)}</span>
+                      </div>
+                    )}
+                    <div className="flex-row" style={{ justifyContent: "space-between", marginTop: 2 }}>
+                      <button
+                        className="btn btn-xs"
+                        onClick={() =>
+                          onUpdateAsset(asset.id, { polarity: asset.polarity === "L" ? "D" : "L" })
+                        }
+                      >
+                        切明暗 ({asset.polarity}→{asset.polarity === "L" ? "D" : "L"})
+                      </button>
+                      <button
+                        className="btn btn-ghost btn-xs"
+                        onClick={() =>
+                          onUpdateAsset(asset.id, {
+                            calibration: { scale: 1.04, offsetX: 0, offsetY: 0 },
+                          })
+                        }
+                      >
+                        恢复默认构图
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 <div className="card-body">
                   <div className="card-title">{asset.zhTitle}</div>
                   <div className="flex-row" style={{ gap: 5 }}>
@@ -413,13 +647,17 @@ export const LiveSorterTab: React.FC<Props> = ({
 
                   <div className="flex-row" style={{ marginTop: "auto", paddingTop: 4, justifyContent: "space-between" }}>
                     <div className="flex-row" style={{ gap: 4 }}>
-                      <button className="btn btn-xs" disabled={idx === 0} onClick={() => onReorder(idx, idx - 1, "swap")}>
+                      <button
+                        className="btn btn-xs"
+                        disabled={idx === 0 || isLockedCard}
+                        onClick={() => safeReorder(idx, idx - 1, "swap")}
+                      >
                         ◀
                       </button>
                       <button
                         className="btn btn-xs"
-                        disabled={idx === activeCount - 1}
-                        onClick={() => onReorder(idx, idx + 1, "swap")}
+                        disabled={idx === activeCount - 1 || isLockedCard || (lockClosing && idx + 1 === closingIdx)}
+                        onClick={() => safeReorder(idx, idx + 1, "swap")}
                       >
                         ▶
                       </button>
@@ -428,6 +666,7 @@ export const LiveSorterTab: React.FC<Props> = ({
                       <span style={{ fontSize: 11, color: "var(--text-3)" }}>换至 #</span>
                       <input
                         className="jump-input"
+                        disabled={isLockedCard}
                         value={jumpDrafts[idx] ?? ""}
                         placeholder={String(slot.slotIndex)}
                         onChange={(e) => setJumpDrafts((d) => ({ ...d, [idx]: e.target.value }))}
@@ -435,7 +674,7 @@ export const LiveSorterTab: React.FC<Props> = ({
                           if (e.key === "Enter") {
                             const n = parseInt(jumpDrafts[idx] || "", 10);
                             if (n >= 1 && n <= activeCount && n - 1 !== idx) {
-                              onReorder(idx, n - 1, sortMode);
+                              safeReorder(idx, n - 1, sortMode);
                               setJumpDrafts((d) => ({ ...d, [idx]: "" }));
                             }
                           }
@@ -443,10 +682,11 @@ export const LiveSorterTab: React.FC<Props> = ({
                       />
                       <button
                         className="btn btn-xs"
+                        disabled={isLockedCard}
                         onClick={() => {
                           const n = parseInt(jumpDrafts[idx] || "", 10);
                           if (n >= 1 && n <= activeCount && n - 1 !== idx) {
-                            onReorder(idx, n - 1, sortMode);
+                            safeReorder(idx, n - 1, sortMode);
                             setJumpDrafts((d) => ({ ...d, [idx]: "" }));
                           } else {
                             onToast(`请输入 1–${activeCount} 之间的目标槽位号`);
@@ -489,7 +729,11 @@ export const LiveSorterTab: React.FC<Props> = ({
                   }}
                 >
                   <div className="frame-16x9">
-                    <img src={projectAssetUrl(project.meta.id, asset.stillFile)} alt={asset.zhTitle} loading="lazy" />
+                    <img
+                      src={projectAssetUrl(project.meta.id, asset.stillFile, fileMtimes[asset.stillFile])}
+                      alt={asset.zhTitle}
+                      loading="lazy"
+                    />
                     {asset.motion?.videoFile && <span className="veo-chip">真视频 {asset.motion.grade || "OK"}</span>}
                   </div>
                   <div className="card-body">
@@ -498,7 +742,7 @@ export const LiveSorterTab: React.FC<Props> = ({
                       <span className={`badge badge-${asset.polarity}`}>
                         {asset.polarity === "L" ? "亮底 L" : "暗底 D"}
                       </span>
-                      <button className="btn btn-xs btn-active" onClick={() => onReorder(globalIdx, 0, "swap")}>
+                      <button className="btn btn-xs btn-active" onClick={() => safeReorder(globalIdx, 0, "swap")}>
                         换入 #01
                       </button>
                     </div>

@@ -17,7 +17,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/Qing1AI/cultural-film-studio/releases"><img src="https://img.shields.io/badge/版本-v1.0.0-E85D2F?style=for-the-badge" alt="v1.0.0" /></a>
+  <a href="https://github.com/Qing1AI/cultural-film-studio/releases"><img src="https://img.shields.io/badge/版本-v1.1.0-E85D2F?style=for-the-badge" alt="v1.1.0" /></a>
   <img src="https://img.shields.io/badge/AI%20Agent-Claude%20Code%20%7C%20Cursor%20%7C%20Codex%20%7C%20Antigravity-9B7CE8?style=for-the-badge" alt="AI Agent 适配" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/免费自用-成片%20100%25%20归你可商用-2EAD7B?style=for-the-badge" alt="免费自用成片可商用" /></a>
 </p>
@@ -98,9 +98,9 @@ When a user asks you (the AI Agent) to install this repository, execute the foll
 | 阶段 | 你做什么（导演视角） | AI Agent + 工作台帮你做什么 |
 | :---: | :--- | :--- |
 | **1. 一句话开拍** | 对 Agent 说：<br />**「用 `cultural-film` 帮我做一部《杭州》的 Opus 5.5 风格文旅宣传片」** | 按锁弧构图规则策划 36 镜分镜 + 给你 3 条硬鼓点配乐提示词，自动新建 `projects/hangzhou/` 工程 |
-| **2. 浏览器盲审静图** | 打开工作台 **「02 静图盲审」**，打开金色锁弧线，点「通过 / 重绘」，不满意的复制清单发给 Agent | Agent 批量生成 16:9 胶片静图并自动写入工作台；收到你的修改清单后定向重绘不达标的镜头 |
-| **3. 加真视频动效**<br />*(可选)* | 拿 Agent 给的 8–10 条英文提示词，去 **Veo / 可灵 / 即梦 / Runway** 生成小视频，拖进 **「03 动效体检」** | 工作台自动把每个 MP4 匹配到对应照片、自动解锁隐藏帧并防止结尾定格，滑块微调起播秒数 |
-| **4. 听鼓点调序 & 一键出片** | 在 **「04 实时调序」** 按空格听鼓点像拼乐高一样拖顺卡片 → 点 **「05 渲染验收」** 一键导出 | 鼓点与弧形大字锁死节奏不跑偏；自动导出 1080p 高清 MP4，并附上全部动态镜「起/中/尾」防撞字核验图 |
+| **2. 浏览器盲审静图** | 打开 Agent 给的直达链接进入 **「02 静图盲审」**，每张卡自带说明和叠字预览，直接在卡上写修改意见点「通过 / 重绘」，一键复制清单发给 Agent | Agent 批量生成 16:9 胶片静图并热同步进工作台；收到修改清单后定点重绘，浏览器自动无缓存刷新 |
+| **3. 加真视频动效**<br />*(可选)* | 在 **「03 动效体检」** 一键打包中文命名首帧图去 **Veo / 可灵 / 即梦 / Runway** 生成视频，回来点「扫描 Downloads 自动收片」 | 工作台自动把每个 MP4 匹配到对应照片、自动解锁隐藏帧并防止结尾定格，滑块微调起播秒数与倍速 |
+| **4. 听鼓点调序 & 一键出片** | 在 **「04 实时调序」** 按空格听鼓点拖顺卡片（支持 36/28/26/24 卡、单镜构图微调、终幕锁定） → 点 **「05 渲染验收」** 一键导出 | 换新配乐可一键自动对齐真鼓点；自动导出 1080p 高清 MP4，并附上全部动态镜「起/中/尾」防撞字核验图 |
 
 ---
 

@@ -1,6 +1,6 @@
 {
   "name": "cultural-film-studio",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "文旅宣传片工作台（by 庆一 AI）— 不用学剪辑，一键复刻 Claude Opus 5.5 同款锁弧卡点视频，拖入照片与音乐快速做出你的文旅与文创大片",
   "repository": {
     "type": "git",
@@ -29,6 +29,7 @@
     "studio:dev": "NODE_ENV=development tsx server/index.ts",
     "build:studio": "vite build",
     "render": "tsx server/cli-render.ts",
+    "check-project": "tsx server/cli-check-project.ts",
     "doctor": "tsx server/doctor-cli.ts",
     "typecheck": "tsc --noEmit"
   },

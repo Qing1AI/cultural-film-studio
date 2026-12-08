@@ -1,3 +1,4 @@
+import type { PresetKey } from "@shared/presets";
 import type { ProjectData } from "@shared/schema";
 
 export interface ProjectSummary {
@@ -9,6 +10,13 @@ export interface ProjectSummary {
   assetCount: number;
   motionCount: number;
   durationSec: number;
+}
+
+export interface ProjectDetailResponse {
+  project: ProjectData;
+  waveform: number[];
+  fileMtimes: Record<string, number>;
+  projectMtimeMs: number;
 }
 
 export interface DoctorStatus {
@@ -31,8 +39,33 @@ export interface RenderStatus {
   error?: string;
 }
 
-export function projectAssetUrl(projectId: string, relPath: string): string {
-  return `/projects/${encodeURIComponent(projectId)}/${relPath.replace(/^\/+/, "")}`;
+export interface ExternalWatchEvent {
+  type: "connected" | "external-change";
+  slug?: string;
+  reason?: string;
+  projectMtimeMs?: number;
+  ts?: number;
+}
+
+export class SaveConflictError extends Error {
+  public readonly isConflict = true;
+  public readonly diskMtimeMs?: number;
+
+  constructor(message: string, diskMtimeMs?: number) {
+    super(message);
+    this.name = "SaveConflictError";
+    this.diskMtimeMs = diskMtimeMs;
+  }
+}
+
+export function projectAssetUrl(
+  projectId: string,
+  relPath: string,
+  mtimeMs?: number
+): string {
+  const clean = relPath.replace(/^\/+/, "");
+  const base = `/projects/${encodeURIComponent(projectId)}/${clean}`;
+  return mtimeMs ? `${base}?v=${mtimeMs}` : base;
 }
 
 export async function fetchDoctor(): Promise<DoctorStatus> {
@@ -50,8 +83,8 @@ export async function createProject(payload: {
   id: string;
   title: string;
   theme: string;
-  presetId: "36" | "26";
-}): Promise<ProjectData> {
+  presetId: PresetKey;
+}): Promise<ProjectDetailResponse> {
   const res = await fetch("/api/projects", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -59,34 +92,61 @@ export async function createProject(payload: {
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || "创建项目失败");
-  return data.project;
+  return data;
 }
 
-export async function fetchProjectDetail(
-  id: string
-): Promise<{ project: ProjectData; waveform: number[] }> {
-  const res = await fetch(`/api/projects/${encodeURIComponent(id)}`);
+export async function fetchProjectDetail(id: string): Promise<ProjectDetailResponse> {
+  const res = await fetch(`/api/projects/${encodeURIComponent(id)}`, { cache: "no-store" });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || "加载项目失败");
   return data;
 }
 
-export async function saveProjectState(project: ProjectData): Promise<ProjectData> {
-  const res = await fetch(`/api/projects/${encodeURIComponent(project.meta.id)}`, {
+export function subscribeProjectWatch(
+  projectId: string,
+  onEvent: (ev: ExternalWatchEvent) => void
+): () => void {
+  const url = `/api/projects/${encodeURIComponent(projectId)}/watch`;
+  const es = new EventSource(url);
+  es.onmessage = (msg) => {
+    try {
+      const parsed = JSON.parse(msg.data) as ExternalWatchEvent;
+      onEvent(parsed);
+    } catch {
+      // ignore malformed SSE payload
+    }
+  };
+  return () => es.close();
+}
+
+export async function saveProjectState(
+  project: ProjectData,
+  expectedMtimeMs?: number,
+  force = false
+): Promise<{ project: ProjectData; projectMtimeMs: number; fileMtimes: Record<string, number> }> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (expectedMtimeMs && !force) {
+    headers["x-expected-mtime"] = String(expectedMtimeMs);
+  }
+  const url = `/api/projects/${encodeURIComponent(project.meta.id)}${force ? "?force=1" : ""}`;
+  const res = await fetch(url, {
     method: "PUT",
-    headers: { "Content-Type": "application/json" },
+    headers,
     body: JSON.stringify(project),
   });
   const data = await res.json();
+  if (res.status === 409) {
+    throw new SaveConflictError(data.error || "磁盘工程已被外部更新", data.diskMtimeMs);
+  }
   if (!res.ok) throw new Error(data.error || "保存 project.json 失败");
-  return data.project;
+  return data;
 }
 
 export async function uploadStills(
   projectId: string,
   files: FileList | File[],
   replaceAssetId?: string
-): Promise<{ project: ProjectData; uploadedCount: number }> {
+): Promise<ProjectDetailResponse & { uploadedCount: number }> {
   const fd = new FormData();
   Array.from(files).forEach((f) => fd.append("files", f));
   if (replaceAssetId) fd.append("assetId", replaceAssetId);
@@ -102,7 +162,7 @@ export async function uploadStills(
 export async function uploadAudio(
   projectId: string,
   file: File
-): Promise<{ project: ProjectData; waveform: number[] }> {
+): Promise<ProjectDetailResponse> {
   const fd = new FormData();
   fd.append("file", file);
   const res = await fetch(`/api/projects/${encodeURIComponent(projectId)}/upload/audio`, {
@@ -114,9 +174,24 @@ export async function uploadAudio(
   return data;
 }
 
+export async function autoAlignBeats(
+  projectId: string,
+  presetId: PresetKey,
+  targetDurationSec?: number
+): Promise<ProjectDetailResponse & { snappedCount: number; totalFrames: number }> {
+  const res = await fetch(`/api/projects/${encodeURIComponent(projectId)}/audio/auto-beats`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ presetId, targetDurationSec }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "自动对齐鼓点失败");
+  return data;
+}
+
 export async function masterAudio(
   projectId: string
-): Promise<{ project: ProjectData; waveform: number[]; lufs: number; truePeakDb: number }> {
+): Promise<ProjectDetailResponse & { lufs: number; truePeakDb: number }> {
   const res = await fetch(`/api/projects/${encodeURIComponent(projectId)}/audio/master`, {
     method: "POST",
   });
@@ -129,7 +204,7 @@ export async function uploadWatermark(
   projectId: string,
   file: File,
   variant: "lightBg" | "darkBg"
-): Promise<{ project: ProjectData }> {
+): Promise<ProjectDetailResponse> {
   const fd = new FormData();
   fd.append("file", file);
   fd.append("variant", variant);
@@ -142,14 +217,62 @@ export async function uploadWatermark(
   return data;
 }
 
+export async function packMotionCandidates(
+  projectId: string,
+  openFolder = true
+): Promise<{ dirPath: string; packedCount: number; files: Array<{ assetId: string; filename: string; tier: string }> }> {
+  const res = await fetch(`/api/projects/${encodeURIComponent(projectId)}/motion/pack`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ openFolder }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "打包中文首帧图失败");
+  return data;
+}
+
+export async function scanDownloadsForMotion(
+  projectId: string,
+  hours = 72
+): Promise<
+  ProjectDetailResponse & {
+    scannedCount: number;
+    matched: Array<{ filename: string; assetId: string; rmse: number; rawFrames: number; extendedClosing: boolean }>;
+  }
+> {
+  const res = await fetch(`/api/projects/${encodeURIComponent(projectId)}/motion/scan-downloads`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ hours }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "扫描 Downloads 自动收片失败");
+  return data;
+}
+
+export async function openProjectFolder(
+  projectId: string,
+  sub: "" | "flow_candidates" | "out" | "stills" | "videos" | "audio" = ""
+): Promise<{ opened: string }> {
+  const res = await fetch(`/api/projects/${encodeURIComponent(projectId)}/open-folder`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ sub }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "打开本地文件夹失败");
+  return data;
+}
+
 export async function ingestMotionClips(
   projectId: string,
   files: FileList | File[],
   explicitAssetId?: string
-): Promise<{
-  project: ProjectData;
-  matched: Array<{ filename: string; assetId: string; rmse: number; rawFrames: number; extendedClosing: boolean }>;
-}> {
+): Promise<
+  ProjectDetailResponse & {
+    matched: Array<{ filename: string; assetId: string; rmse: number; rawFrames: number; extendedClosing: boolean }>;
+  }
+> {
   const fd = new FormData();
   Array.from(files).forEach((f) => fd.append("files", f));
   if (explicitAssetId) fd.append("assetId", explicitAssetId);
