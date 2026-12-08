@@ -8,8 +8,8 @@ dist/
 *.key
 *.p12
 secrets/
-projects/*/out/*.mp4
-projects/*/out/*.mov
-projects/*/out/*.jpg
-projects/*/tmp/
+projects/*
+!projects/demo-china/
+projects/demo-china/out/
+projects/demo-china/tmp/
 .remotion-cache/
