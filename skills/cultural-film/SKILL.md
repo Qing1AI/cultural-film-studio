@@ -1,11 +1,11 @@
 ---
-name: arc-film-director
-description: 「文旅宣传片制作工作台」配套 AI 导演标准技能包（by 庆一 AI）。一键复刻 Opus 5.5 产品发布视频同款锁弧卡点与 35mm 胶片美学，指导 AI 编程助手完成地域与文创选题、36 镜锁弧分镜、无标签盲审、通用图生视频提单，并将分镜与素材直接写入标准 `projects/<slug>/project.json`，无缝联动本地可视化工作台定序与一键渲染 1080p 成片。
+name: cultural-film
+description: 「文旅宣传片」Skill（英文名 cultural-film，配套「文旅宣传片工作台」by 庆一 AI）。一键复刻 Opus 5.5 产品发布视频同款锁弧卡点与 35mm 胶片美学，指导 AI 编程助手完成地域与文创选题、36 镜锁弧分镜、无标签盲审、通用图生视频提单，并将分镜与素材直接写入标准 `projects/<slug>/project.json`，无缝联动本地可视化工作台定序与一键渲染 1080p 成片。
 license: Qingyi AI Source-Available Free-Use License (No Derivatives / No Repackaging / No Third-Party Marketplace Listing — see ../../LICENSE)
 copyright: Copyright (c) 2026 庆一 AI (Qingyi AI). All Rights Reserved.
 ---
 
-# 文旅宣传片制作工作台 · AI 导演技能包
+# 文旅宣传片（cultural-film）· 庆一 AI 导演技能包
 
 > **版权与授权提示**：本 Skill 归 **© 2026 庆一 AI（Qingyi AI）** 所有，遵循本仓库根目录 [LICENSE](../../LICENSE)。你可以免费安装到自己的 Claude Code / Cursor / Codex / Antigravity 中用于创作（你产出的视频成片 100% 归你所有并可商用）；**严禁修改后再分发、二次封装换皮，或上架任何第三方 Skill / 插件市场**。
 

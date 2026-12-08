@@ -1,10 +1,10 @@
 {
-  "name": "qing1ai-culturalfilm-studio",
+  "name": "cultural-film-studio",
   "version": "1.0.0",
-  "description": "文旅宣传片制作工作台 — 一键复刻 Claude Opus 5.5 发布视频同款锁弧卡点与 35mm 胶片美学，快速创作专属城市文旅与文创宣传片（by 庆一 AI）",
+  "description": "文旅宣传片工作台（by 庆一 AI）— 不用学剪辑，一键复刻 Claude Opus 5.5 同款锁弧卡点视频，拖入照片与音乐快速做出你的文旅与文创大片",
   "repository": {
     "type": "git",
-    "url": "https://github.com/carpediem67/qing1AI-culturalfilm-studio.git"
+    "url": "https://github.com/carpediem67/cultural-film-studio.git"
   },
   "keywords": [
     "qingyi-ai",

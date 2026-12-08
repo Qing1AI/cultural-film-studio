@@ -482,7 +482,7 @@ export default function App() {
               <strong style={{ fontSize: 11.5 }}>AI Agent 双栖联动</strong>
             </div>
             <div style={{ fontSize: 11, color: "var(--text-2)", lineHeight: 1.5 }}>
-              已内置 <code className="mono">skills/arc-film-director</code>，支持 AI 直接读写{" "}
+              已内置「文旅宣传片」Skill（<code className="mono">skills/cultural-film</code>），支持 AI 直接读写{" "}
               <code className="mono">project.json</code>。
             </div>
             <div className="divider"></div>

@@ -6,7 +6,7 @@
   <img src="shared/assets/brand/logo_ink.svg" alt="庆一 AI Logo" height="46" />
 </picture>
 
-# 文旅宣传片制作工作台
+# 文旅宣传片工作台
 
 **简体中文** | [English](./README.en.md)
 
@@ -16,7 +16,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/carpediem67/qing1AI-culturalfilm-studio/releases"><img src="https://img.shields.io/badge/版本-v1.0.0-E85D2F?style=for-the-badge" alt="v1.0.0" /></a>
+  <a href="https://github.com/carpediem67/cultural-film-studio/releases"><img src="https://img.shields.io/badge/版本-v1.0.0-E85D2F?style=for-the-badge" alt="v1.0.0" /></a>
   <img src="https://img.shields.io/badge/风格-Opus%205.5%20同款锁弧卡点-D9A74A?style=for-the-badge" alt="Opus 5.5 风格" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/免费自用-成片%20100%25%20归你可商用-2EAD7B?style=for-the-badge" alt="免费自用成片可商用" /></a>
 </p>
@@ -39,7 +39,7 @@
 你打开后看到的就是这样一个**全中文可视化工作台**。里面已经帮你装好了一套完整的**《中国》演示工程**，刚打开按一下 **空格键**，就能直接听着鼓点看完整套 24 秒大片效果：
 
 <p align="center">
-  <img src="docs/images/studio-workbench.png" alt="文旅宣传片制作工作台界面" width="100%" />
+  <img src="docs/images/studio-workbench.png" alt="文旅宣传片工作台界面" width="100%" />
 </p>
 
 工作台直接导出的 1080p 高清成片画面（自带优雅的弧形衬线大字 + 电影胶片颗粒感）：
@@ -69,8 +69,8 @@
 
 ### 下载并启动（复制下面 4 行命令回车）
 ```bash
-git clone https://github.com/carpediem67/qing1AI-culturalfilm-studio.git
-cd qing1AI-culturalfilm-studio
+git clone https://github.com/carpediem67/cultural-film-studio.git
+cd cultural-film-studio
 npm install
 npm run studio
 ```
@@ -100,10 +100,10 @@ npm run studio
 
 ## 懒人进阶玩法：让 AI 帮你一条龙干活
 
-如果你平时在用 **Claude Code / Cursor / Codex / Antigravity** 这类 AI 助手，仓库里已经自带了一套「庆一 AI 导演说明书」（`skills/arc-film-director/SKILL.md`）。
+如果你平时在用 **Claude Code / Cursor / Codex / Antigravity** 这类 AI 助手，仓库里已经自带了配套的**「文旅宣传片」Skill**（英文名 `cultural-film`，路径：`skills/cultural-film/SKILL.md`）。
 
 克隆仓库后，你直接跟 AI 说一句：
-> **「照着 `skills/arc-film-director`，帮我策划一部《杭州》的锁弧文旅宣传片并把素材放进工作台」**
+> **「用 `cultural-film`（文旅宣传片）Skill，帮我策划一部《杭州》的锁弧宣传片并把素材放进工作台」**
 
 AI 就会帮你把分镜规划好、填进工作台，你最后打开浏览器拖一拖顺序、点一键导出就行！
 
@@ -148,7 +148,7 @@ AI 就会帮你把分镜规划好、填进工作台，你最后打开浏览器�
 - **技术栈**：纯 Node.js + TypeScript 单栈（React 19 + Vite 6 + Express + Zod + FFmpeg + Remotion 4），无 Python 依赖。
 - **数据驱动**：每个项目独立存放在 `projects/<slug>/project.json`，Remotion 渲染引擎（`engine/ArcFilm.tsx`）动态读取 JSON 渲染 1080p24 H.264 CRF 16 MP4，支持无头命令 `npm run render -- --project demo-china` 与环境检查 `npm run doctor`。
 - **核心自动化**：FFmpeg 两遍 `-14 LUFS` 响度母带、静图亮/暗极性自动检测、64×36 首帧 RMSE 视觉匹配、`-ignore_editlist 1` 解锁 Veo `elst` 隐藏帧、终幕不足时长 `minterpolate` 光流延展、6 帧体检条与成片三帧防撞抽检。
-- **目录结构**：`apps/studio/`（前端工作台）· `server/`（本地服务与音视频处理）· `engine/`（通用 Remotion 引擎）· `shared/`（品牌配置/Schema/字体）· `skills/arc-film-director/`（AI 导演 Skill）· `projects/demo-china/`（《中国》脱敏演示包）。
+- **目录结构**：`apps/studio/`（前端工作台）· `server/`（本地服务与音视频处理）· `engine/`（通用 Remotion 引擎）· `shared/`（品牌配置/Schema/字体）· `skills/cultural-film/`（「文旅宣传片」Skill）· `projects/demo-china/`（《中国》脱敏演示包）。
 - **第三方许可**：内置 `Newsreader` 字体遵循 SIL OFL 1.1；底层视频渲染依赖 Remotion（个人及 ≤3 人小团队免费，超过 3 人商业公司请遵循 Remotion License），详见 [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)。
 
 </details>

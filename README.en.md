@@ -8,7 +8,7 @@
 
 # Cultural & Tourism Film Studio
 
-### `qing1AI-culturalfilm-studio` · by Qingyi AI（庆一 AI）
+### `cultural-film-studio` · 文旅宣传片工作台 by Qingyi AI（庆一 AI）
 
 [简体中文](./README.md) | **English**
 
@@ -18,7 +18,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/carpediem67/qing1AI-culturalfilm-studio/releases"><img src="https://img.shields.io/badge/Version-v1.0.0-E85D2F?style=for-the-badge" alt="v1.0.0" /></a>
+  <a href="https://github.com/carpediem67/cultural-film-studio/releases"><img src="https://img.shields.io/badge/Version-v1.0.0-E85D2F?style=for-the-badge" alt="v1.0.0" /></a>
   <img src="https://img.shields.io/badge/Style-Opus%205.5%20Arc%20Cut-D9A74A?style=for-the-badge" alt="Opus 5.5 Style" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/Free%20Use-Commercial%20Videos%20OK-2EAD7B?style=for-the-badge" alt="Free Use Commercial Output OK" /></a>
 </p>
@@ -46,8 +46,8 @@ The studio comes preloaded with a complete **China Cultural Film Demo** — open
 1. Make sure your computer has **Node.js (v20+)** ([nodejs.org](https://nodejs.org/)) and **FFmpeg** (`brew install ffmpeg` on Mac / `winget install Gyan.FFmpeg` on Windows).
 2. Run these 4 commands in your terminal:
    ```bash
-   git clone https://github.com/carpediem67/qing1AI-culturalfilm-studio.git
-   cd qing1AI-culturalfilm-studio
+   git clone https://github.com/carpediem67/cultural-film-studio.git
+   cd cultural-film-studio
    npm install
    npm run studio
    ```
@@ -64,7 +64,7 @@ Follow the 5 tabs on the left sidebar from top to bottom:
 4. **`04 Live Beat Sorter`** — Drag cards around like Lego blocks while listening to the live track. Beat timings and text stay locked so your cuts never drift off-beat.
 5. **`05 Render & QC Master`** — Click **Export 1080p** and download your finished MP4 along with an automatic 3-frame collision check sheet.
 
-> **Using Claude Code / Cursor / Codex / Antigravity?** Point your AI assistant to `skills/arc-film-director/SKILL.md` and ask it to plan a new city film straight into the workbench!
+> **Using Claude Code / Cursor / Codex / Antigravity?** Load the included `cultural-film` Skill (`skills/cultural-film/SKILL.md`) and ask your AI assistant to plan a new city film straight into the workbench!
 
 ---
 
