@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+.env
+.env.*
+*.pem
+*.key
+*.p12
+secrets/
+projects/*/out/*.mp4
+projects/*/out/*.mov
+projects/*/out/*.jpg
+projects/*/tmp/
+.remotion-cache/

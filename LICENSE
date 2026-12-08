@@ -1,0 +1,57 @@
+庆一 AI 源可用免费使用许可协议（非衍生 / 禁止二次封装）
+Qingyi AI Source-Available Free-Use License (No Derivatives / No Repackaging)
+
+Copyright (c) 2026 庆一 AI (Qingyi AI). All Rights Reserved.
+版权所有 © 2026 庆一 AI（Qingyi AI）。保留所有权利。
+
+================================================================================
+一、授权说明（中文正本）
+================================================================================
+
+本仓库公开全部工作台源代码、渲染引擎、AI 导演 Skill（`skills/`）、提示词模板及
+中国脱敏示例项目，供全球创作者与开发者免费学习、下载与本地使用。使用本项目即视为
+同意以下条款：
+
+1. 允许的行为（Grant of Free Use）
+   a) 免费自用：任何自然人或团队均可免费下载、安装并在本地或内部环境运行本工作台、
+      渲染引擎及 `skills/` 下的 AI 导演 Skill。
+   b) 成品归属与商用：你使用本工作台及 Skill 辅助创作生成的视频、分镜、图片等最终
+      作品，版权 100% 归你本人所有，可自由发布至任意平台或用于商业变现，无需向庆一 AI
+      支付任何版税或分成。
+
+2. 明确禁止的行为（Strict Restrictions）
+   未经「庆一 AI」事先书面授权，任何人或组织不得：
+   a) 修改后重新分发（No Modified Redistribution）：不得修改本项目代码或 Skill 后
+      公开发布、镜像分发或作为衍生版本对外提供。
+   b) 二次封装与套壳（No Repackaging / Wrapping）：不得将本工作台、提示词骨架或
+      `skills/` 内容二次封装、换皮改名、打包成你自己的工具/插件/Skill/SaaS 服务。
+   c) 上架第三方 Skill 或插件市场（No Third-Party Marketplace Listing）：严禁将本
+      项目的 Skill 或基于本项目改编的 Skill 上架至任何第三方 Skill 市场、商店、付费
+      社群或付费课程附件。
+   d) 移除品牌与版权标识：不得删除、隐藏或篡改工作台界面、源码及文档中的「庆一 AI」
+      品牌 Logo 与版权所有声明。
+   e) 抽取演示素材转售：`projects/demo-china/` 中的脱敏示例图片与视频片段仅供本工具
+      功能演示与本地测试使用，禁止抽离作为商用素材库转售或分发。
+
+3. 免责声明（Disclaimer）
+   本软件按「现状（AS IS）」提供，不附带任何明示或暗示的担保。在适用法律允许的
+   最大范围内，版权持有人不对因使用本软件产生的任何直接或间接损失承担责任。
+
+================================================================================
+二、English Summary (For International Users)
+================================================================================
+
+This repository is publicly source-available on GitHub for free personal and
+internal team use:
+
+- PERMITTED: Download, install, and run the Workbench, rendering engine, and
+  AI Director Skill (`skills/`) free of charge. All video works you create
+  with this tool belong 100% to you and may be published or monetized
+  commercially without royalties.
+- PROHIBITED: You may NOT modify and redistribute this software or Skill,
+  repackage/rebrand/wrap it as your own tool or Skill, list it (or any
+  derivative of it) on any third-party Skill/plugin marketplace, bundle it
+  into paid courses or SaaS products, remove Qingyi AI branding/copyright
+  notices, or extract `projects/demo-china/` demo media for commercial resale.
+
+For commercial OEM licensing or written permission, contact: 庆一 AI (Qingyi AI).

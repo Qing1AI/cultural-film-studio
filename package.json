@@ -1,0 +1,58 @@
+{
+  "name": "qing1ai-culturalfilm-studio",
+  "version": "1.0.0",
+  "description": "文旅宣传片制作工作台 — 一键复刻 Claude Opus 5.5 发布视频同款锁弧卡点与 35mm 胶片美学，快速创作专属城市文旅与文创宣传片（by 庆一 AI）",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/carpediem67/qing1AI-culturalfilm-studio.git"
+  },
+  "keywords": [
+    "qingyi-ai",
+    "qing1ai",
+    "cultural-film",
+    "tourism-video",
+    "opus-5-5",
+    "claude-opus",
+    "remotion",
+    "ffmpeg",
+    "beat-sync",
+    "ai-video",
+    "veo3",
+    "kling-ai",
+    "seedance",
+    "wenlv"
+  ],
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "tsx server/index.ts",
+    "studio:dev": "NODE_ENV=development tsx server/index.ts",
+    "build:studio": "vite build",
+    "render": "tsx server/cli-render.ts",
+    "doctor": "tsx server/doctor-cli.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.484",
+    "@remotion/cli": "4.0.484",
+    "@remotion/renderer": "4.0.484",
+    "express": "^4.21.2",
+    "lucide-react": "^0.469.0",
+    "multer": "^2.0.2",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "remotion": "4.0.484",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/multer": "^1.4.12",
+    "@types/node": "^22.10.0",
+    "@types/react": "19.0.0",
+    "@types/react-dom": "19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.11"
+  }
+}

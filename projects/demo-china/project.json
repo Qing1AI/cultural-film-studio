@@ -1,0 +1,1502 @@
+{
+  "schemaVersion": "1.0.0",
+  "meta": {
+    "id": "demo-china",
+    "title": "中国 · 锁弧短片演示（脱敏版）",
+    "theme": "China",
+    "createdAt": "2026-12-08T00:00:00Z",
+    "updatedAt": "2026-12-08T06:07:05.330Z"
+  },
+  "canvas": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 24,
+    "totalFrames": 577,
+    "arcCx": 960,
+    "arcApexY": 560,
+    "arcRadius": 2200,
+    "filmGrainOpacity": 0.045
+  },
+  "audio": {
+    "sourceFile": "audio/demo_china_beats_24s.m4a",
+    "masteredFile": null,
+    "waveformFile": "audio/waveform.json",
+    "durationSec": 24.04,
+    "lufs": -14,
+    "truePeakDb": -1,
+    "activePresetId": "36"
+  },
+  "typography": {
+    "startFrame": 279,
+    "endFrame": 476,
+    "startPx": 74,
+    "endPx": 224,
+    "arcRadius": 3400,
+    "acts": {
+      "act3_a": "There’s",
+      "act3_b": "more to",
+      "act3_c": "discover",
+      "closing": "China"
+    }
+  },
+  "exportWatermark": {
+    "enabled": false,
+    "lightBgLogo": "",
+    "darkBgLogo": "",
+    "heightPx": 44,
+    "opacity": 0.4
+  },
+  "order": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06",
+    "07",
+    "08",
+    "09",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36"
+  ],
+  "slots": [
+    {
+      "slotIndex": 1,
+      "startFrame": 0,
+      "durationFrames": 55,
+      "act": "开篇",
+      "textGroup": "none",
+      "beatLevel": "heavy",
+      "beatLabel": "开篇主音 2.29s",
+      "tip": "0.00s–2.29s：电影级定调长镜（强推真视频）"
+    },
+    {
+      "slotIndex": 2,
+      "startFrame": 55,
+      "durationFrames": 25,
+      "act": "第一幕",
+      "textGroup": "none",
+      "beatLevel": "long",
+      "beatLabel": "黄金长镜 1.04s",
+      "tip": "2.29s–3.33s：首拍 1.04s 呼吸长镜"
+    },
+    {
+      "slotIndex": 3,
+      "startFrame": 80,
+      "durationFrames": 25,
+      "act": "第一幕",
+      "textGroup": "none",
+      "beatLevel": "long",
+      "beatLabel": "黄金长镜 1.04s",
+      "tip": "3.33s–4.38s：第二拍 1.04s 呼吸长镜"
+    },
+    {
+      "slotIndex": 4,
+      "startFrame": 105,
+      "durationFrames": 25,
+      "act": "第一幕",
+      "textGroup": "none",
+      "beatLevel": "long",
+      "beatLabel": "黄金长镜 1.04s",
+      "tip": "4.38s–5.42s：第三拍 1.04s 呼吸长镜"
+    },
+    {
+      "slotIndex": 5,
+      "startFrame": 130,
+      "durationFrames": 25,
+      "act": "第一幕",
+      "textGroup": "none",
+      "beatLevel": "mid",
+      "beatLabel": "抬升长镜 1.04s",
+      "tip": "5.42s–6.46s：第一幕尾拍，准备入鼓"
+    },
+    {
+      "slotIndex": 6,
+      "startFrame": 155,
+      "durationFrames": 12,
+      "act": "第二幕",
+      "textGroup": "none",
+      "beatLevel": "mid",
+      "beatLabel": "二幕加速 0.50s",
+      "tip": "6.46s–6.96s：切速翻倍进入第二幕"
+    },
+    {
+      "slotIndex": 7,
+      "startFrame": 167,
+      "durationFrames": 12,
+      "act": "第二幕",
+      "textGroup": "none",
+      "beatLevel": "normal",
+      "beatLabel": "推进拍 0.50s",
+      "tip": "6.96s–7.46s：稳健中速推进"
+    },
+    {
+      "slotIndex": 8,
+      "startFrame": 179,
+      "durationFrames": 12,
+      "act": "第二幕",
+      "textGroup": "none",
+      "beatLevel": "mid",
+      "beatLabel": "鼓点重击 0.50s",
+      "tip": "7.46s–7.96s：清晰军鼓切点"
+    },
+    {
+      "slotIndex": 9,
+      "startFrame": 191,
+      "durationFrames": 13,
+      "act": "第二幕",
+      "textGroup": "none",
+      "beatLevel": "normal",
+      "beatLabel": "推进拍 0.54s",
+      "tip": "7.96s–8.50s：视觉明暗交替位"
+    },
+    {
+      "slotIndex": 10,
+      "startFrame": 204,
+      "durationFrames": 12,
+      "act": "第二幕",
+      "textGroup": "none",
+      "beatLevel": "mid",
+      "beatLabel": "中重拍 0.50s",
+      "tip": "8.50s–9.00s：中速节奏重拍"
+    },
+    {
+      "slotIndex": 11,
+      "startFrame": 216,
+      "durationFrames": 13,
+      "act": "第二幕",
+      "textGroup": "none",
+      "beatLevel": "normal",
+      "beatLabel": "承接拍 0.54s",
+      "tip": "9.00s–9.54s：承接推进"
+    },
+    {
+      "slotIndex": 12,
+      "startFrame": 229,
+      "durationFrames": 12,
+      "act": "第二幕",
+      "textGroup": "none",
+      "beatLevel": "heavy",
+      "beatLabel": "强重拍 0.50s",
+      "tip": "9.54s–10.04s：音频强瞬态重拍"
+    },
+    {
+      "slotIndex": 13,
+      "startFrame": 241,
+      "durationFrames": 13,
+      "act": "第二幕",
+      "textGroup": "none",
+      "beatLevel": "normal",
+      "beatLabel": "蓄力拍 0.54s",
+      "tip": "10.04s–10.58s：紧接第 #14 强锣爆点"
+    },
+    {
+      "slotIndex": 14,
+      "startFrame": 254,
+      "durationFrames": 12,
+      "act": "第二幕",
+      "textGroup": "none",
+      "beatLevel": "heavy",
+      "beatLabel": "强锣爆闪 0.50s",
+      "tip": "10.58s–11.08s：全片最强锣声爆点（醒狮王炸位）"
+    },
+    {
+      "slotIndex": 15,
+      "startFrame": 266,
+      "durationFrames": 13,
+      "act": "第二幕",
+      "textGroup": "none",
+      "beatLevel": "normal",
+      "beatLabel": "起字前导 0.54s",
+      "tip": "11.08s–11.62s：锣声余韵，下一拍起字"
+    },
+    {
+      "slotIndex": 16,
+      "startFrame": 279,
+      "durationFrames": 24,
+      "act": "第三幕A",
+      "textGroup": "act3_a",
+      "beatLevel": "heavy",
+      "beatLabel": "起字重拍 1.00s",
+      "tip": "11.62s–12.62s：1.00s 长镜炸出首段弧字",
+      "baselineY": 486
+    },
+    {
+      "slotIndex": 17,
+      "startFrame": 303,
+      "durationFrames": 13,
+      "act": "第三幕A",
+      "textGroup": "act3_a",
+      "beatLevel": "mid",
+      "beatLabel": "起字推进 0.54s",
+      "tip": "12.62s–13.17s：弧字持续线性放大",
+      "baselineY": 530
+    },
+    {
+      "slotIndex": 18,
+      "startFrame": 316,
+      "durationFrames": 6,
+      "act": "第三幕A",
+      "textGroup": "act3_a",
+      "beatLevel": "flash",
+      "beatLabel": "急切闪切 0.25s",
+      "tip": "13.17s–13.42s：6 帧锋利静图闪切",
+      "baselineY": 528
+    },
+    {
+      "slotIndex": 19,
+      "startFrame": 322,
+      "durationFrames": 6,
+      "act": "第三幕A",
+      "textGroup": "act3_a",
+      "beatLevel": "flash",
+      "beatLabel": "急切闪切 0.25s",
+      "tip": "13.42s–13.67s：6 帧锋利静图闪切",
+      "baselineY": 508
+    },
+    {
+      "slotIndex": 20,
+      "startFrame": 328,
+      "durationFrames": 25,
+      "act": "第三幕B",
+      "textGroup": "act3_b",
+      "beatLevel": "heavy",
+      "beatLabel": "切字长镜 1.04s",
+      "tip": "13.67s–14.71s：1.04s 黄金长镜切入第二段字",
+      "baselineY": 504
+    },
+    {
+      "slotIndex": 21,
+      "startFrame": 353,
+      "durationFrames": 12,
+      "act": "第三幕B",
+      "textGroup": "act3_b",
+      "beatLevel": "mid",
+      "beatLabel": "推进重拍 0.50s",
+      "tip": "14.71s–15.21s：节奏加速蓄能",
+      "baselineY": 526
+    },
+    {
+      "slotIndex": 22,
+      "startFrame": 365,
+      "durationFrames": 11,
+      "act": "第三幕B",
+      "textGroup": "act3_b",
+      "beatLevel": "normal",
+      "beatLabel": "高潮前夜 0.46s",
+      "tip": "15.21s–15.67s：紧接主高潮炸点",
+      "baselineY": 526
+    },
+    {
+      "slotIndex": 23,
+      "startFrame": 376,
+      "durationFrames": 14,
+      "act": "第三幕C",
+      "textGroup": "act3_c",
+      "beatLevel": "heavy",
+      "beatLabel": "主高潮爆点 0.58s",
+      "tip": "15.67s–16.25s：全片最大瞬态砸落第三段字",
+      "baselineY": 522
+    },
+    {
+      "slotIndex": 24,
+      "startFrame": 390,
+      "durationFrames": 11,
+      "act": "第三幕C",
+      "textGroup": "act3_c",
+      "beatLevel": "normal",
+      "beatLabel": "高潮连击 0.46s",
+      "tip": "16.25s–16.71s：高能连击推进",
+      "baselineY": 520
+    },
+    {
+      "slotIndex": 25,
+      "startFrame": 401,
+      "durationFrames": 12,
+      "act": "第三幕C",
+      "textGroup": "act3_c",
+      "beatLevel": "mid",
+      "beatLabel": "高潮重拍 0.50s",
+      "tip": "16.71s–17.21s：强鼓推进",
+      "baselineY": 518
+    },
+    {
+      "slotIndex": 26,
+      "startFrame": 413,
+      "durationFrames": 11,
+      "act": "第三幕C",
+      "textGroup": "act3_c",
+      "beatLevel": "heavy",
+      "beatLabel": "入狂飙拍 0.46s",
+      "tip": "17.21s–17.67s：下一拍进入 8 连极速闪切",
+      "baselineY": 516
+    },
+    {
+      "slotIndex": 27,
+      "startFrame": 424,
+      "durationFrames": 6,
+      "act": "闪切8连",
+      "textGroup": "act3_c",
+      "beatLevel": "heavy",
+      "beatLabel": "闪切首击 0.25s",
+      "tip": "17.67s–17.92s：6 帧极速连切起跑",
+      "baselineY": 518
+    },
+    {
+      "slotIndex": 28,
+      "startFrame": 430,
+      "durationFrames": 5,
+      "act": "闪切8连",
+      "textGroup": "act3_c",
+      "beatLevel": "flash",
+      "beatLabel": "极速闪切 0.21s",
+      "tip": "17.92s–18.12s：5 帧秒认地标静帧",
+      "baselineY": 526
+    },
+    {
+      "slotIndex": 29,
+      "startFrame": 435,
+      "durationFrames": 5,
+      "act": "闪切8连",
+      "textGroup": "act3_c",
+      "beatLevel": "flash",
+      "beatLabel": "极速闪切 0.21s",
+      "tip": "18.12s–18.33s：5 帧秒认地标静帧",
+      "baselineY": 516
+    },
+    {
+      "slotIndex": 30,
+      "startFrame": 440,
+      "durationFrames": 5,
+      "act": "闪切8连",
+      "textGroup": "act3_c",
+      "beatLevel": "flash",
+      "beatLabel": "极速闪切 0.21s",
+      "tip": "18.33s–18.54s：5 帧秒认地标静帧",
+      "baselineY": 524
+    },
+    {
+      "slotIndex": 31,
+      "startFrame": 445,
+      "durationFrames": 6,
+      "act": "闪切8连",
+      "textGroup": "act3_c",
+      "beatLevel": "heavy",
+      "beatLabel": "闪切中击 0.25s",
+      "tip": "18.54s–18.79s：6 帧中段强鼓点",
+      "baselineY": 522
+    },
+    {
+      "slotIndex": 32,
+      "startFrame": 451,
+      "durationFrames": 5,
+      "act": "闪切8连",
+      "textGroup": "act3_c",
+      "beatLevel": "flash",
+      "beatLabel": "极速闪切 0.21s",
+      "tip": "18.79s–19.00s：5 帧秒认地标静帧",
+      "baselineY": 526
+    },
+    {
+      "slotIndex": 33,
+      "startFrame": 456,
+      "durationFrames": 5,
+      "act": "闪切8连",
+      "textGroup": "act3_c",
+      "beatLevel": "mid",
+      "beatLabel": "闪切小拍 0.21s",
+      "tip": "19.00s–19.21s：5 帧暗底呼吸反差",
+      "baselineY": 518
+    },
+    {
+      "slotIndex": 34,
+      "startFrame": 461,
+      "durationFrames": 5,
+      "act": "闪切8连",
+      "textGroup": "act3_c",
+      "beatLevel": "flash",
+      "beatLabel": "闪切尾拍 0.21s",
+      "tip": "19.21s–19.42s：5 帧冲向终极落点",
+      "baselineY": 512
+    },
+    {
+      "slotIndex": 35,
+      "startFrame": 466,
+      "durationFrames": 11,
+      "act": "高潮落点",
+      "textGroup": "act3_c",
+      "beatLevel": "heavy",
+      "beatLabel": "终极重砸 0.46s",
+      "tip": "19.42s–19.88s：最后一记重砸戛然而止",
+      "baselineY": 516
+    },
+    {
+      "slotIndex": 36,
+      "startFrame": 477,
+      "durationFrames": 100,
+      "act": "终幕收尾",
+      "textGroup": "closing",
+      "beatLevel": "closing",
+      "beatLabel": "4.17s 宁静落版",
+      "tip": "19.88s–24.04s：骤静落版 + 0° 水平居中主标题",
+      "baselineY": 368
+    }
+  ],
+  "assets": [
+    {
+      "id": "01",
+      "zhTitle": "北京景泰蓝掐丝珐琅缠枝莲圆穹",
+      "enTitle": "",
+      "area": "北京 · 非遗工艺",
+      "polarity": "L",
+      "stillFile": "stills/shot_01.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "warm_glow",
+      "calibration": {
+        "scale": 1.04,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "motion": {
+        "tier": "tier1",
+        "motionIdea": "暖金晨光缓缓拂过鎏金掐丝与宝石蓝珐琅花瓣，微尘轻浮",
+        "prompt": "Locked-off static 85mm museum cinema macro camera, 24fps, 35mm Kodak Portra film grain. Keep the curved cobalt-blue and crimson lotus Chinese cloisonne enamel dome strictly fixed in frame against warm pale parchment background. A slow, poetic beam of warm golden museum morning light glides gracefully across the raised gilded bronze filigree wirework and jewel-like glazed enamel petals. Zero camera pan or zoom.",
+        "videoFile": "videos/shot_01.mp4",
+        "stripFile": "strips/strip_01.jpg",
+        "elstUnlocked": true,
+        "extendedClosing": false,
+        "rawFrames": 118,
+        "startOffsetSec": 0.45,
+        "playbackRate": 1.15,
+        "grade": "S++",
+        "note": "0.45s 起暖金晨光拂过掐丝珐琅花瓣，顶空浅米白极稳"
+      }
+    },
+    {
+      "id": "02",
+      "zhTitle": "苏州非遗苏绣圆绷 · 纤手穿针引线",
+      "enTitle": "",
+      "area": "苏州 · 江南非遗",
+      "polarity": "L",
+      "stillFile": "stills/shot_02.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "mist_drift",
+      "calibration": {
+        "scale": 1.03,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "motion": {
+        "tier": "tier1",
+        "motionIdea": "绣娘纤手稳稳向上提起银针、牵引朱红丝线优雅绷直",
+        "prompt": "Locked-off static 85mm cinema macro camera, 24fps, 35mm Kodak Portra film aesthetic. Keep the round bamboo Suzhou embroidery hoop and pale luminous morning backdrop strictly fixed. The artisan's graceful fingers smoothly draw a fine silver needle upward through the taut cream silk, pulling a shimmering filament of crimson silk thread taut across the embroidery. Zero camera movement.",
+        "videoFile": "videos/shot_02.mp4",
+        "stripFile": "strips/strip_02.jpg",
+        "elstUnlocked": true,
+        "extendedClosing": false,
+        "rawFrames": 112,
+        "startOffsetSec": 1.15,
+        "playbackRate": 1.35,
+        "grade": "S++",
+        "note": "1.15s 起绣娘稳提银针牵引朱红丝线绷直，极佳 1s+ 手作动态"
+      }
+    },
+    {
+      "id": "03",
+      "zhTitle": "成都金沙三千年「太阳神鸟」纯金箔圆饰",
+      "enTitle": "",
+      "area": "四川 · 古蜀文明",
+      "polarity": "D",
+      "stillFile": "stills/shot_03.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "arc_rotate_ccw",
+      "calibration": {
+        "scale": 1.04,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "motion": {
+        "motionIdea": "",
+        "prompt": "",
+        "videoFile": null,
+        "stripFile": null,
+        "elstUnlocked": false,
+        "extendedClosing": false,
+        "startOffsetSec": 0,
+        "playbackRate": 1,
+        "grade": "",
+        "note": ""
+      }
+    },
+    {
+      "id": "04",
+      "zhTitle": "汉代青龙浮雕圆形瓦当",
+      "enTitle": "",
+      "area": "陕西 · 秦汉建筑",
+      "polarity": "L",
+      "stillFile": "stills/shot_04.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "arc_rotate_cw",
+      "calibration": {
+        "scale": 1.04,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "motion": {
+        "motionIdea": "",
+        "prompt": "",
+        "videoFile": null,
+        "stripFile": null,
+        "elstUnlocked": false,
+        "extendedClosing": false,
+        "startOffsetSec": 0,
+        "playbackRate": 1,
+        "grade": "",
+        "note": ""
+      }
+    },
+    {
+      "id": "05",
+      "zhTitle": "唐代方孔圆钱「開元通寶」暗底金光",
+      "enTitle": "",
+      "area": "长安 · 盛唐气象",
+      "polarity": "D",
+      "stillFile": "stills/shot_05.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "warm_glow",
+      "calibration": {
+        "scale": 1.04,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "motion": {
+        "motionIdea": "",
+        "prompt": "",
+        "videoFile": null,
+        "stripFile": null,
+        "elstUnlocked": false,
+        "extendedClosing": false,
+        "startOffsetSec": 0,
+        "playbackRate": 1,
+        "grade": "",
+        "note": ""
+      }
+    },
+    {
+      "id": "06",
+      "zhTitle": "北京天坛祈年殿宝蓝琉璃瓦圆顶夜景",
+      "enTitle": "",
+      "area": "北京 · 古建地标",
+      "polarity": "D",
+      "stillFile": "stills/shot_06.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "warm_glow",
+      "calibration": {
+        "scale": 1.04,
+        "offsetX": 0,
+        "offsetY": -10
+      },
+      "motion": {
+        "motionIdea": "",
+        "prompt": "",
+        "videoFile": null,
+        "stripFile": null,
+        "elstUnlocked": false,
+        "extendedClosing": false,
+        "startOffsetSec": 0,
+        "playbackRate": 1,
+        "grade": "",
+        "note": ""
+      }
+    },
+    {
+      "id": "07",
+      "zhTitle": "福建永定土楼同心圆夯土瓦顶",
+      "enTitle": "",
+      "area": "福建 · 世界遗产",
+      "polarity": "D",
+      "stillFile": "stills/shot_07.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "warm_glow",
+      "calibration": {
+        "scale": 1.06,
+        "offsetX": 0,
+        "offsetY": -18
+      },
+      "motion": {
+        "motionIdea": "",
+        "prompt": "",
+        "videoFile": null,
+        "stripFile": null,
+        "elstUnlocked": false,
+        "extendedClosing": false,
+        "startOffsetSec": 0,
+        "playbackRate": 1,
+        "grade": "",
+        "note": ""
+      }
+    },
+    {
+      "id": "08",
+      "zhTitle": "故宫汉白玉日晷（深蓝晴空）",
+      "enTitle": "",
+      "area": "北京 · 紫禁城",
+      "polarity": "D",
+      "stillFile": "stills/shot_08.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "arc_rotate_cw",
+      "calibration": {
+        "scale": 1.04,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "motion": {
+        "motionIdea": "",
+        "prompt": "",
+        "videoFile": null,
+        "stripFile": null,
+        "elstUnlocked": false,
+        "extendedClosing": false,
+        "startOffsetSec": 0,
+        "playbackRate": 1,
+        "grade": "",
+        "note": ""
+      }
+    },
+    {
+      "id": "09",
+      "zhTitle": "北京国家大剧院钛金属半圆穹顶",
+      "enTitle": "",
+      "area": "北京 · 现代建筑",
+      "polarity": "D",
+      "stillFile": "stills/shot_09.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "warm_glow",
+      "calibration": {
+        "scale": 1.04,
+        "offsetX": 0,
+        "offsetY": -8
+      },
+      "motion": {
+        "motionIdea": "",
+        "prompt": "",
+        "videoFile": null,
+        "stripFile": null,
+        "elstUnlocked": false,
+        "extendedClosing": false,
+        "startOffsetSec": 0,
+        "playbackRate": 1,
+        "grade": "",
+        "note": ""
+      }
+    },
+    {
+      "id": "10",
+      "zhTitle": "北京鸟巢国家体育场全景（红碗钢构）",
+      "enTitle": "",
+      "area": "北京 · 双奥地标",
+      "polarity": "L",
+      "stillFile": "stills/shot_10.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "mist_drift",
+      "calibration": {
+        "scale": 1.05,
+        "offsetX": 0,
+        "offsetY": -8
+      },
+      "motion": {
+        "motionIdea": "",
+        "prompt": "",
+        "videoFile": null,
+        "stripFile": null,
+        "elstUnlocked": false,
+        "extendedClosing": false,
+        "startOffsetSec": 0,
+        "playbackRate": 1,
+        "grade": "",
+        "note": ""
+      }
+    },
+    {
+      "id": "11",
+      "zhTitle": "中国嫦娥探月着陆器与五星红旗",
+      "enTitle": "",
+      "area": "深空 · 航天里程碑",
+      "polarity": "D",
+      "stillFile": "stills/shot_11.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "lunar_horizon",
+      "calibration": {
+        "scale": 1.04,
+        "offsetX": 0,
+        "offsetY": -8
+      },
+      "motion": {
+        "tier": "tier3",
+        "motionIdea": "锐利太阳光影缓缓扫过金箔着陆器与五星红旗、月尘微烁",
+        "prompt": "Locked-off static 50mm documentary space cinema camera, 24fps, crisp realistic 35mm film aesthetic. Keep the curved grey lunar regolith horizon, golden foil lunar lander, and distant blue Earth strictly fixed. Crisp dramatic sunlight shifts subtly across the gold foil and flag. Zero camera pan or zoom.",
+        "videoFile": null,
+        "stripFile": null,
+        "elstUnlocked": false,
+        "extendedClosing": false,
+        "startOffsetSec": 0,
+        "playbackRate": 1,
+        "grade": "",
+        "note": ""
+      }
+    },
+    {
+      "id": "12",
+      "zhTitle": "上海陆家嘴三件套清晨落月（600mm）",
+      "enTitle": "",
+      "area": "上海 · 现代天际",
+      "polarity": "L",
+      "stillFile": "stills/shot_12.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "mist_drift",
+      "calibration": {
+        "scale": 1.08,
+        "offsetX": 0,
+        "offsetY": 72
+      },
+      "motion": {
+        "motionIdea": "",
+        "prompt": "",
+        "videoFile": null,
+        "stripFile": null,
+        "elstUnlocked": false,
+        "extendedClosing": false,
+        "startOffsetSec": 0,
+        "playbackRate": 1,
+        "grade": "",
+        "note": ""
+      }
+    },
+    {
+      "id": "13",
+      "zhTitle": "中秋手工金黄雕花月饼",
+      "enTitle": "",
+      "area": "华夏 · 传统节俗",
+      "polarity": "D",
+      "stillFile": "stills/shot_13.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "warm_glow",
+      "calibration": {
+        "scale": 1.05,
+        "offsetX": 0,
+        "offsetY": 14
+      },
+      "motion": {
+        "motionIdea": "",
+        "prompt": "",
+        "videoFile": null,
+        "stripFile": null,
+        "elstUnlocked": false,
+        "extendedClosing": false,
+        "startOffsetSec": 0,
+        "playbackRate": 1,
+        "grade": "",
+        "note": ""
+      }
+    },
+    {
+      "id": "14",
+      "zhTitle": "广东非遗醒狮全盛装怒吼（强锣爆点）",
+      "enTitle": "",
+      "area": "广东 · 岭南非遗",
+      "polarity": "D",
+      "stillFile": "stills/shot_14.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "gong_flash",
+      "calibration": {
+        "scale": 1.04,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "motion": {
+        "tier": "tier1",
+        "motionIdea": "琥珀大眼威严眨动睁开、雪白绒毛双耳抖动、红金狮被如浪轻涌",
+        "prompt": "Locked-off static 50mm theatrical cinema camera, 24fps, 35mm Kodak Vision3 film grain. Keep the wide sweeping Cantonese Awakening Lion framing strictly locked against pitch-black darkness. The lion's glossy amber eyes blink decisively open, its fluffy white ears twitch forward, and its crimson-and-gold brocade cape ripples powerfully outward. Zero camera pan or zoom.",
+        "videoFile": "videos/shot_14.mp4",
+        "stripFile": "strips/strip_14.jpg",
+        "elstUnlocked": true,
+        "extendedClosing": false,
+        "rawFrames": 116,
+        "startOffsetSec": 1.25,
+        "playbackRate": 1.6,
+        "grade": "S++",
+        "note": "1.25s 起琥珀大眼威严睁开 + 绒耳抖动振鬃，完美踩第 #14 强锣！"
+      }
+    },
+    {
+      "id": "15",
+      "zhTitle": "中国传统苏扇「水墨山水折扇」180°",
+      "enTitle": "",
+      "area": "江南 · 文人雅器",
+      "polarity": "L",
+      "stillFile": "stills/shot_15.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "mist_drift",
+      "calibration": {
+        "scale": 1.04,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "motion": {
+        "motionIdea": "",
+        "prompt": "",
+        "videoFile": null,
+        "stripFile": null,
+        "elstUnlocked": false,
+        "extendedClosing": false,
+        "startOffsetSec": 0,
+        "playbackRate": 1,
+        "grade": "",
+        "note": ""
+      }
+    },
+    {
+      "id": "16",
+      "zhTitle": "桂林漓江山水晨雾与竹筏渔翁",
+      "enTitle": "",
+      "area": "广西 · 山水甲天下",
+      "polarity": "L",
+      "stillFile": "stills/shot_16.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "mist_drift",
+      "calibration": {
+        "scale": 1.06,
+        "offsetX": 0,
+        "offsetY": 56
+      },
+      "motion": {
+        "tier": "tier1",
+        "motionIdea": "银白山雾缓缓掠过翡翠单峰、渔翁竹筏带双鸬鹚轻划江面",
+        "prompt": "Locked-off static 85mm Kodak Portra dawn cinema camera, 24fps. Keep the rounded emerald Guilin karst mountain dome strictly fixed along the horizon. Silky pearlescent silver mountain mist drifts smoothly across the ridge while the lone bamboo raft glides peacefully across the glassy emerald Li River below. Zero camera pan or zoom.",
+        "videoFile": "videos/shot_16.mp4",
+        "stripFile": "strips/strip_16.jpg",
+        "elstUnlocked": true,
+        "extendedClosing": false,
+        "rawFrames": 120,
+        "startOffsetSec": 1.35,
+        "playbackRate": 1.05,
+        "grade": "S++",
+        "note": "1.35s 起薄雾掠峰 + 竹筏轻划江面，顶空净白绝不撞「There’s」"
+      }
+    },
+    {
+      "id": "17",
+      "zhTitle": "圆形端砚 · 徽墨金字研墨水波",
+      "enTitle": "",
+      "area": "文房 · 笔墨非遗",
+      "polarity": "D",
+      "stillFile": "stills/shot_17.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "warm_glow",
+      "calibration": {
+        "scale": 1.03,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "motion": {
+        "tier": "tier2",
+        "motionIdea": "书生指尖执徽墨轻旋研磨、镜面黑墨荡开暖金烛光同心波纹",
+        "prompt": "Locked-off static 85mm candlelit cinema macro camera, 24fps, 35mm film grain. Keep the round carved Duan stone inkstone strictly locked against velvety darkness. Fingertips glide the antique gilded Huizhou inkstick slowly in a smooth circular motion, sending warm amber ripples across the glossy black ink pool. Zero camera movement.",
+        "videoFile": "videos/shot_17.mp4",
+        "stripFile": "strips/strip_17.jpg",
+        "elstUnlocked": true,
+        "extendedClosing": false,
+        "rawFrames": 114,
+        "startOffsetSec": 0.6,
+        "playbackRate": 1.25,
+        "grade": "S+",
+        "note": "0.60s 起执墨轻旋，镜面黑墨荡开暖金烛光同心波纹"
+      }
+    },
+    {
+      "id": "18",
+      "zhTitle": "中国非遗「黑漆螺钿松鹤亭台圆漆盒」",
+      "enTitle": "",
+      "area": "扬州 · 漆艺非遗",
+      "polarity": "D",
+      "stillFile": "stills/shot_18.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "rapid_punch",
+      "calibration": {
+        "scale": 1.04,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "motion": {
+        "motionIdea": "",
+        "prompt": "",
+        "videoFile": null,
+        "stripFile": null,
+        "elstUnlocked": false,
+        "extendedClosing": false,
+        "startOffsetSec": 0,
+        "playbackRate": 1,
+        "grade": "",
+        "note": ""
+      }
+    },
+    {
+      "id": "19",
+      "zhTitle": "泉州蟳埔女正脸「簪花围」肖像",
+      "enTitle": "",
+      "area": "福建 · 海洋民俗",
+      "polarity": "L",
+      "stillFile": "stills/shot_19.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "rapid_punch",
+      "calibration": {
+        "scale": 1.06,
+        "offsetX": 0,
+        "offsetY": -12
+      },
+      "motion": {
+        "tier": "tier2",
+        "motionIdea": "闽南少女温柔自然眨眼浅笑、碎发与茉莉花瓣在海风中轻晃",
+        "prompt": "Locked-off static 135mm editorial cinema portrait camera, 24fps, 35mm Kodak Portra 400 film grain. Keep the serene Quanzhou Xunpu woman and her semicircular floral Zanhua crown strictly framed against spotless misty-white coastal sky. Natural gentle blink and soft breeze rustling petals. Zero camera pan or zoom.",
+        "videoFile": null,
+        "stripFile": null,
+        "elstUnlocked": false,
+        "extendedClosing": false,
+        "startOffsetSec": 0,
+        "playbackRate": 1,
+        "grade": "",
+        "note": ""
+      }
+    },
+    {
+      "id": "20",
+      "zhTitle": "真人舞者《千手观音》鎏金千手盛放",
+      "enTitle": "",
+      "area": "舞台 · 东方美学",
+      "polarity": "D",
+      "stillFile": "stills/shot_20.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "horse_burst",
+      "calibration": {
+        "scale": 1.04,
+        "offsetX": 0,
+        "offsetY": 26
+      },
+      "motion": {
+        "tier": "tier1",
+        "motionIdea": "数十双真实鎏金手臂如波浪层叠向外绽放、暖金剧场光流转",
+        "prompt": "Locked-off static 85mm live-theatre cinema camera, 24fps, 35mm Kodak Vision3 aesthetic. Keep the pitch-black upper void clean and camera strictly locked. The concentric golden semicircle of synchronized dancers' gilded arms ripples and blooms gracefully outward in a living wave of shimmering antique gold light. Zero camera movement.",
+        "videoFile": "videos/shot_20.mp4",
+        "stripFile": "strips/strip_20.jpg",
+        "elstUnlocked": true,
+        "extendedClosing": false,
+        "rawFrames": 120,
+        "startOffsetSec": 0.65,
+        "playbackRate": 1.15,
+        "grade": "S++",
+        "note": "0.65s 起数十鎏金手臂如波浪层叠盛放，顶空全黑完美托举「more to」"
+      }
+    },
+    {
+      "id": "21",
+      "zhTitle": "江西婺源篁岭晒秋圆竹匾辣椒玉米",
+      "enTitle": "",
+      "area": "江西 · 农耕诗意",
+      "polarity": "L",
+      "stillFile": "stills/shot_21.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "rapid_punch",
+      "calibration": {
+        "scale": 1.04,
+        "offsetX": 0,
+        "offsetY": -4
+      },
+      "motion": {
+        "motionIdea": "",
+        "prompt": "",
+        "videoFile": null,
+        "stripFile": null,
+        "elstUnlocked": false,
+        "extendedClosing": false,
+        "startOffsetSec": 0,
+        "playbackRate": 1,
+        "grade": "",
+        "note": ""
+      }
+    },
+    {
+      "id": "22",
+      "zhTitle": "川渝手工锻打铜锅红油火锅",
+      "enTitle": "",
+      "area": "川渝 · 烟火人间",
+      "polarity": "D",
+      "stillFile": "stills/shot_22.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "hotpot_steam",
+      "calibration": {
+        "scale": 1.03,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "motion": {
+        "tier": "tier2",
+        "motionIdea": "红油剧烈咕嘟沸腾翻滚、八角干辣椒微颤、热辣白汽腾起入暗空",
+        "prompt": "Locked-off static 85mm macro cinema camera, 24fps, 35mm Kodak Vision3 aesthetic. Keep the hammered copper pot curved rim strictly locked against pitch black. Rich glossy crimson Sichuan chili oil bubbles vigorously while fragrant white steam swirls cleanly upward into the dark void. Zero camera movement.",
+        "videoFile": "videos/shot_22.mp4",
+        "stripFile": "strips/strip_22.jpg",
+        "elstUnlocked": true,
+        "extendedClosing": false,
+        "rawFrames": 112,
+        "startOffsetSec": 1.5,
+        "playbackRate": 1.3,
+        "grade": "S+",
+        "note": "1.50s 起红油咕嘟沸腾翻滚 + 白汽腾起，热辣质感拉满"
+      }
+    },
+    {
+      "id": "23",
+      "zhTitle": "传统春节大盘红鞭炮与火星",
+      "enTitle": "",
+      "area": "华夏 · 岁时烟火",
+      "polarity": "D",
+      "stillFile": "stills/shot_23.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "horse_burst",
+      "calibration": {
+        "scale": 1.04,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "motion": {
+        "motionIdea": "",
+        "prompt": "",
+        "videoFile": null,
+        "stripFile": null,
+        "elstUnlocked": false,
+        "extendedClosing": false,
+        "startOffsetSec": 0,
+        "playbackRate": 1,
+        "grade": "",
+        "note": ""
+      }
+    },
+    {
+      "id": "24",
+      "zhTitle": "北方手工水饺 · 奶奶巧手圆盖帘",
+      "enTitle": "",
+      "area": "北方 · 家的味道",
+      "polarity": "L",
+      "stillFile": "stills/shot_24.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "mist_drift",
+      "calibration": {
+        "scale": 1.03,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "motion": {
+        "tier": "tier1",
+        "motionIdea": "奶奶面粉双手轻捏最后一道月牙褶边落饺、冬日窗光微浮面粉",
+        "prompt": "Locked-off static 85mm cinema macro camera, 24fps, 35mm Kodak Portra film grain. Keep the round woven golden sorghum-stalk dumpling mat strictly locked in frame. Warm flour-dusted hands gently pinch the final crescent pleat and lay a fresh handmade white dumpling onto the center ring. Zero camera movement.",
+        "videoFile": "videos/shot_24.mp4",
+        "stripFile": "strips/strip_24.jpg",
+        "elstUnlocked": true,
+        "extendedClosing": false,
+        "rawFrames": 116,
+        "startOffsetSec": 0.9,
+        "playbackRate": 1.45,
+        "grade": "S+",
+        "note": "0.90s 起面粉双手轻捏月牙褶边落饺，1.45x 节奏极其利落"
+      }
+    },
+    {
+      "id": "25",
+      "zhTitle": "贵州黔东南「苗族纯银百鸟朝凤大银冠」",
+      "enTitle": "",
+      "area": "贵州 · 民族银饰",
+      "polarity": "D",
+      "stillFile": "stills/shot_25.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "warm_glow",
+      "calibration": {
+        "scale": 1.04,
+        "offsetX": 0,
+        "offsetY": 10
+      },
+      "motion": {
+        "motionIdea": "",
+        "prompt": "",
+        "videoFile": null,
+        "stripFile": null,
+        "elstUnlocked": false,
+        "extendedClosing": false,
+        "startOffsetSec": 0,
+        "playbackRate": 1,
+        "grade": "",
+        "note": ""
+      }
+    },
+    {
+      "id": "26",
+      "zhTitle": "传统非遗沙燕丝绸风筝双翼",
+      "enTitle": "",
+      "area": "京津潍 · 纸鸢非遗",
+      "polarity": "L",
+      "stillFile": "stills/shot_26.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "fast_aerial",
+      "calibration": {
+        "scale": 1.04,
+        "offsetX": 0,
+        "offsetY": 16
+      },
+      "motion": {
+        "motionIdea": "",
+        "prompt": "",
+        "videoFile": null,
+        "stripFile": null,
+        "elstUnlocked": false,
+        "extendedClosing": false,
+        "startOffsetSec": 0,
+        "playbackRate": 1,
+        "grade": "",
+        "note": ""
+      }
+    },
+    {
+      "id": "27",
+      "zhTitle": "中国象棋红木雕「帥」圆子",
+      "enTitle": "",
+      "area": "国粹 · 博弈雅趣",
+      "polarity": "D",
+      "stillFile": "stills/shot_27.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "rapid_punch",
+      "calibration": {
+        "scale": 1.06,
+        "offsetX": 0,
+        "offsetY": 22
+      },
+      "motion": {
+        "motionIdea": "",
+        "prompt": "",
+        "videoFile": null,
+        "stripFile": null,
+        "elstUnlocked": false,
+        "extendedClosing": false,
+        "startOffsetSec": 0,
+        "playbackRate": 1,
+        "grade": "",
+        "note": ""
+      }
+    },
+    {
+      "id": "28",
+      "zhTitle": "老北京冰糖葫芦草靶子半圆红果",
+      "enTitle": "",
+      "area": "北京 · 市井冬味",
+      "polarity": "L",
+      "stillFile": "stills/shot_28.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "rapid_punch",
+      "calibration": {
+        "scale": 1.04,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "motion": {
+        "motionIdea": "",
+        "prompt": "",
+        "videoFile": null,
+        "stripFile": null,
+        "elstUnlocked": false,
+        "extendedClosing": false,
+        "startOffsetSec": 0,
+        "playbackRate": 1,
+        "grade": "",
+        "note": ""
+      }
+    },
+    {
+      "id": "29",
+      "zhTitle": "宜兴紫砂壶 · 沸水淋壶养壶茶汽",
+      "enTitle": "",
+      "area": "江苏 · 东方茶道",
+      "polarity": "D",
+      "stillFile": "stills/shot_29.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "rapid_punch",
+      "calibration": {
+        "scale": 1.02,
+        "offsetX": 0,
+        "offsetY": 12
+      },
+      "motion": {
+        "tier": "tier2",
+        "motionIdea": "晶莹沸水倾泻淋过紫砂壶盖、哑光泥面瞬变润泽包浆、白汽升腾",
+        "prompt": "Locked-off static 85mm cinema macro camera, 24fps, dark atmospheric Chinese teahouse lighting. Keep the spherical Yixing Zisha clay teapot strictly locked against pitch black. A delicate glistening stream of steaming hot water pours smoothly over the rounded lid as curling white oolong steam rises gently. Zero camera movement.",
+        "videoFile": null,
+        "stripFile": null,
+        "elstUnlocked": false,
+        "extendedClosing": false,
+        "startOffsetSec": 0,
+        "playbackRate": 1,
+        "grade": "",
+        "note": ""
+      }
+    },
+    {
+      "id": "30",
+      "zhTitle": "杭州西湖龙井春茶圆山与飞檐茶亭",
+      "enTitle": "",
+      "area": "浙江 · 江南茶山",
+      "polarity": "L",
+      "stillFile": "stills/shot_30.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "rapid_punch",
+      "calibration": {
+        "scale": 1.04,
+        "offsetX": 0,
+        "offsetY": 0
+      },
+      "motion": {
+        "motionIdea": "",
+        "prompt": "",
+        "videoFile": null,
+        "stripFile": null,
+        "elstUnlocked": false,
+        "extendedClosing": false,
+        "startOffsetSec": 0,
+        "playbackRate": 1,
+        "grade": "",
+        "note": ""
+      }
+    },
+    {
+      "id": "31",
+      "zhTitle": "敦煌鸣沙山真实风纹沙脊与月牙泉古阁",
+      "enTitle": "",
+      "area": "甘肃 · 丝路大漠",
+      "polarity": "L",
+      "stillFile": "stills/shot_31.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "rapid_punch",
+      "calibration": {
+        "scale": 1.04,
+        "offsetX": 0,
+        "offsetY": 4
+      },
+      "motion": {
+        "motionIdea": "",
+        "prompt": "",
+        "videoFile": null,
+        "stripFile": null,
+        "elstUnlocked": false,
+        "extendedClosing": false,
+        "startOffsetSec": 0,
+        "playbackRate": 1,
+        "grade": "",
+        "note": ""
+      }
+    },
+    {
+      "id": "32",
+      "zhTitle": "黑龙江扎龙雪原丹顶鹤展翼",
+      "enTitle": "",
+      "area": "东北 · 湿地生灵",
+      "polarity": "L",
+      "stillFile": "stills/shot_32.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "rapid_punch",
+      "calibration": {
+        "scale": 1.04,
+        "offsetX": 0,
+        "offsetY": -4
+      },
+      "motion": {
+        "motionIdea": "",
+        "prompt": "",
+        "videoFile": null,
+        "stripFile": null,
+        "elstUnlocked": false,
+        "extendedClosing": false,
+        "startOffsetSec": 0,
+        "playbackRate": 1,
+        "grade": "",
+        "note": ""
+      }
+    },
+    {
+      "id": "33",
+      "zhTitle": "东北雪乡真实蓝调雪蘑菇木屋",
+      "enTitle": "",
+      "area": "黑龙江 · 林海雪原",
+      "polarity": "D",
+      "stillFile": "stills/shot_33.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "rapid_punch",
+      "calibration": {
+        "scale": 1.04,
+        "offsetX": 0,
+        "offsetY": 8
+      },
+      "motion": {
+        "motionIdea": "",
+        "prompt": "",
+        "videoFile": null,
+        "stripFile": null,
+        "elstUnlocked": false,
+        "extendedClosing": false,
+        "startOffsetSec": 0,
+        "playbackRate": 1,
+        "grade": "",
+        "note": ""
+      }
+    },
+    {
+      "id": "34",
+      "zhTitle": "杭州奥体中心「大莲花」28瓣钢构穹顶",
+      "enTitle": "",
+      "area": "浙江 · 现代地标",
+      "polarity": "L",
+      "stillFile": "stills/shot_34.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "rapid_punch",
+      "calibration": {
+        "scale": 1.04,
+        "offsetX": 0,
+        "offsetY": 16
+      },
+      "motion": {
+        "motionIdea": "",
+        "prompt": "",
+        "videoFile": null,
+        "stripFile": null,
+        "elstUnlocked": false,
+        "extendedClosing": false,
+        "startOffsetSec": 0,
+        "playbackRate": 1,
+        "grade": "",
+        "note": ""
+      }
+    },
+    {
+      "id": "35",
+      "zhTitle": "武当山古老石雕太极阴阳鱼圆盘",
+      "enTitle": "",
+      "area": "湖北 · 东方哲学",
+      "polarity": "L",
+      "stillFile": "stills/shot_35.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "arc_rotate_cw",
+      "calibration": {
+        "scale": 1.05,
+        "offsetX": 0,
+        "offsetY": 14
+      },
+      "motion": {
+        "motionIdea": "",
+        "prompt": "",
+        "videoFile": null,
+        "stripFile": null,
+        "elstUnlocked": false,
+        "extendedClosing": false,
+        "startOffsetSec": 0,
+        "playbackRate": 1,
+        "grade": "",
+        "note": ""
+      }
+    },
+    {
+      "id": "36",
+      "zhTitle": "江南古镇青石单孔拱桥与乌篷船（终幕）",
+      "enTitle": "",
+      "area": "江南 · 水乡终章",
+      "polarity": "L",
+      "stillFile": "stills/shot_36.jpg",
+      "qcStatus": "approved",
+      "qcNote": "",
+      "vfx": "mist_drift",
+      "calibration": {
+        "scale": 1.04,
+        "offsetX": 0,
+        "offsetY": 16
+      },
+      "motion": {
+        "tier": "tier1",
+        "motionIdea": "乌篷船摇橹穿桥、镜面水波荡开、江南晨雾微漾",
+        "prompt": "Locked-off static wide-angle cinema camera, 24fps, 35mm Kodak Portra film aesthetic. Keep the mossy bluestone single-arch bridge and pale misty Jiangnan morning sky strictly fixed. The traditional wooden Wupeng boat glides slowly through the arch as concentric glassy ripples spread across the canal water. Zero camera pan or zoom.",
+        "videoFile": "videos/shot_36.mp4",
+        "stripFile": "strips/strip_36.jpg",
+        "elstUnlocked": true,
+        "extendedClosing": true,
+        "rawFrames": 102,
+        "startOffsetSec": 0,
+        "playbackRate": 1,
+        "grade": "S++",
+        "note": "已自动 minterpolate 延展至 102f (4.25s) 防定格！乌篷船丝滑穿桥，天光留白完美承载「China」"
+      }
+    }
+  ],
+  "lastRender": null
+}

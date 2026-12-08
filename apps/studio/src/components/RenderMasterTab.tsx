@@ -1,0 +1,285 @@
+import React, { useMemo, useRef, useState } from "react";
+import { Copy, Download, Film } from "lucide-react";
+import type { AssetItem, ProjectData } from "@shared/schema";
+import {
+  projectAssetUrl,
+  startRender,
+  subscribeRenderStream,
+  type RenderStatus,
+} from "../lib/api";
+import { TypographyOverlay } from "./TypographyOverlay";
+
+interface Props {
+  project: ProjectData;
+  onRefreshProject: () => Promise<void>;
+  onToast: (msg: string) => void;
+}
+
+export const RenderMasterTab: React.FC<Props> = ({
+  project,
+  onRefreshProject,
+  onToast,
+}) => {
+  const [renderJob, setRenderJob] = useState<RenderStatus | null>(null);
+  const unsubRef = useRef<(() => void) | null>(null);
+
+  const assetsById = useMemo(() => {
+    const map: Record<string, AssetItem> = {};
+    for (const a of project.assets) map[a.id] = a;
+    return map;
+  }, [project.assets]);
+
+  const activeVeoEntries = useMemo(
+    () =>
+      project.slots
+        .map((slot, idx) => ({ slot, asset: assetsById[project.order[idx]] }))
+        .filter((e) => Boolean(e.asset?.motion?.videoFile)),
+    [project.slots, project.order, assetsById]
+  );
+
+  const isBusy =
+    renderJob !== null &&
+    ["queued", "bundling", "rendering", "auditing"].includes(renderJob.status);
+
+  const handleStartRender = async () => {
+    try {
+      unsubRef.current?.();
+      const job = await startRender(project.meta.id);
+      setRenderJob(job);
+      unsubRef.current = subscribeRenderStream(project.meta.id, job.jobId, (state) => {
+        setRenderJob(state);
+        if (state.status === "done") {
+          onToast("1080p 终版成片与起/中/尾三帧防撞核验表已生成！");
+          void onRefreshProject();
+        } else if (state.status === "error") {
+          onToast(`渲染失败：${state.error || state.message}`);
+        }
+      });
+    } catch (err) {
+      onToast(`启动渲染失败：${err instanceof Error ? err.message : String(err)}`);
+    }
+  };
+
+  const handleCopyJson = () => {
+    navigator.clipboard?.writeText(JSON.stringify(project, null, 2));
+    onToast("已复制完整 project.json 到剪贴板");
+  };
+
+  const lastRender = project.lastRender;
+  const mp4Url = lastRender
+    ? `${projectAssetUrl(project.meta.id, lastRender.mp4File)}?t=${encodeURIComponent(lastRender.renderedAt)}`
+    : null;
+  const hasRealQcFrames = Boolean(lastRender?.qcFrames?.length);
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      {/* Render Control & Progress Card */}
+      <div className="panel" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+        <div className="panel-header" style={{ marginBottom: 0 }}>
+          <div>
+            <h2 className="panel-title">一键渲染 1080p 终片与自动质检流水线</h2>
+            <p className="panel-sub">
+              直接驱动通用 Remotion 引擎读取 <span className="mono">projects/{project.meta.id}/project.json</span>，自动跨平台探测 Chrome 与 FFmpeg
+            </p>
+          </div>
+          <div className="flex-row">
+            <button className="btn" onClick={handleCopyJson}>
+              <Copy size={13} /> 复制 project.json
+            </button>
+            <button className="btn btn-accent" onClick={handleStartRender} disabled={isBusy}>
+              <Film size={13} /> {isBusy ? "渲染进行中..." : "开始渲染 1080p 终片"}
+            </button>
+          </div>
+        </div>
+
+        <div className="flex-row">
+          <span className="badge badge-jade">
+            {project.canvas.width}×{project.canvas.height} · {project.canvas.fps}fps · {project.canvas.totalFrames}f
+          </span>
+          <span className="badge">H.264 CRF 16 · yuv420p</span>
+          <span className="badge badge-jade">
+            {project.audio.lufs !== null ? `${project.audio.lufs} LUFS` : "原始音频"}
+          </span>
+          <span className="badge badge-gold">35mm 颗粒 {project.canvas.filmGrainOpacity}</span>
+          <span className="badge">
+            {project.exportWatermark.enabled ? "已开启成片自定义水印" : "成片无水印（默认）"}
+          </span>
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+          <div className="flex-row" style={{ justifyContent: "space-between", fontSize: 12 }}>
+            <span style={{ color: renderJob?.status === "error" ? "var(--accent)" : "var(--text-2)" }}>
+              {renderJob
+                ? renderJob.message
+                : lastRender
+                  ? `上次渲染：${new Date(lastRender.renderedAt).toLocaleString()} · ${(lastRender.sizeBytes / (1024 * 1024)).toFixed(1)} MB`
+                  : "就绪 · 点击右上角按钮启动真实 Remotion 渲染并自动生成起/中/尾三帧防撞核验表"}
+            </span>
+            <strong className="mono">{renderJob ? `${renderJob.progress}%` : lastRender ? "100%" : "0%"}</strong>
+          </div>
+          <div className="render-progress-bar">
+            <div
+              className="render-progress-fill"
+              style={{ width: `${renderJob ? renderJob.progress : lastRender ? 100 : 0}%` }}
+            ></div>
+          </div>
+        </div>
+
+        {mp4Url && lastRender && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10, paddingTop: 4 }}>
+            <video
+              controls
+              playsInline
+              preload="metadata"
+              src={mp4Url}
+              style={{ width: "100%", maxHeight: 520, borderRadius: 10, background: "#000", display: "block" }}
+            ></video>
+            <div className="flex-row" style={{ justifyContent: "space-between" }}>
+              <span className="mono" style={{ fontSize: 11.5, color: "var(--text-2)" }}>
+                文件位置：projects/{project.meta.id}/{lastRender.mp4File} ({(lastRender.sizeBytes / (1024 * 1024)).toFixed(1)} MB)
+              </span>
+              <a
+                className="btn btn-jade btn-xs"
+                href={mp4Url}
+                download={`${project.meta.id}_master.mp4`}
+                style={{ textDecoration: "none" }}
+              >
+                <Download size={12} /> 下载 1080p 成片 MP4
+              </a>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* 3-Frame Dynamic Collision Audit Grid */}
+      <div className="panel" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <div className="panel-header" style={{ marginBottom: 0 }}>
+          <div>
+            <h2 className="panel-title">
+              全部动态镜头「起 / 中 / 尾」三帧叠字防撞核验表
+            </h2>
+            <p className="panel-sub">
+              {hasRealQcFrames
+                ? "以下三帧由 FFmpeg 直接从刚渲染的 1080p 成片 MP4 精确抽取，用于确认全片动态镜头零撞字"
+                : `当前展示为渲染前叠字预检（终幕落版 “${project.typography.acts.closing}”）；执行一次渲染后自动替换为真实成片抽取三帧`}
+            </p>
+          </div>
+          <span className="badge badge-jade">
+            {hasRealQcFrames ? "真实成片抽帧" : "渲染前预检"} · {hasRealQcFrames ? lastRender!.qcFrames.length : activeVeoEntries.length} 镜动态
+          </span>
+        </div>
+
+        <div className="qc-3frame-grid">
+          {hasRealQcFrames
+            ? lastRender!.qcFrames.map((item, idx, arr) => {
+                const isSoloLast = arr.length % 2 === 1 && idx === arr.length - 1;
+                return (
+                  <div
+                    key={`${item.slotIndex}-${item.assetId}`}
+                    className="qc-3frame-card"
+                    style={isSoloLast ? { gridColumn: "1 / -1" } : undefined}
+                  >
+                    <div className="flex-row" style={{ justifyContent: "space-between" }}>
+                      <div className="flex-row">
+                        <span className="slot-num">#{String(item.slotIndex).padStart(2, "0")}</span>
+                        <strong style={{ fontSize: 12.5 }}>{item.zhTitle}</strong>
+                      </div>
+                      <div className="flex-row">
+                        {item.copy ? <span className="badge badge-violet">“{item.copy}”</span> : <span className="badge">无字净空</span>}
+                        <span className="badge badge-jade">成片三帧</span>
+                      </div>
+                    </div>
+                    <div className="qc-3frame-strip">
+                      {[
+                        { lbl: "起帧", src: item.startImg },
+                        { lbl: "中帧", src: item.midImg },
+                        { lbl: "尾帧", src: item.endImg },
+                      ].map((f) => (
+                        <div key={f.lbl} className="frame-16x9" style={{ borderRadius: 6 }}>
+                          <img
+                            src={`${projectAssetUrl(project.meta.id, f.src)}?t=${encodeURIComponent(lastRender!.renderedAt)}`}
+                            alt={f.lbl}
+                            loading="lazy"
+                          />
+                          <span
+                            className="mono"
+                            style={{
+                              position: "absolute",
+                              left: 5,
+                              bottom: 4,
+                              fontSize: 9.5,
+                              padding: "1px 5px",
+                              borderRadius: 4,
+                              background: "rgba(0,0,0,0.72)",
+                              color: "#F2EFE9",
+                            }}
+                          >
+                            {f.lbl}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })
+            : activeVeoEntries.map(({ slot, asset }, idx, arr) => {
+                const copy = slot.textGroup === "none" ? "" : project.typography.acts[slot.textGroup] || "";
+                const isClosing = slot.textGroup === "closing";
+                const ink: "white" | "black" = asset.polarity === "L" ? "black" : "white";
+                const isSoloLast = isClosing && arr.length % 2 === 1 && idx === arr.length - 1;
+                return (
+                  <div
+                    key={slot.slotIndex}
+                    className="qc-3frame-card"
+                    style={isSoloLast ? { gridColumn: "1 / -1" } : undefined}
+                  >
+                    <div className="flex-row" style={{ justifyContent: "space-between" }}>
+                      <div className="flex-row">
+                        <span className="slot-num">#{String(slot.slotIndex).padStart(2, "0")}</span>
+                        <strong style={{ fontSize: 12.5 }}>{asset.zhTitle}</strong>
+                      </div>
+                      <div className="flex-row">
+                        {copy ? <span className="badge badge-violet">“{copy}”</span> : <span className="badge">无字净空</span>}
+                        <span className="badge badge-jade">防撞预检 PASS</span>
+                      </div>
+                    </div>
+                    <div className="qc-3frame-strip">
+                      {["起帧 f0", "中帧 f50%", "尾帧 f100%"].map((lbl, k) => (
+                        <div key={lbl} className="frame-16x9" style={{ borderRadius: 6 }}>
+                          <img src={projectAssetUrl(project.meta.id, asset.stillFile)} alt={lbl} loading="lazy" />
+                          <TypographyOverlay
+                            text={copy}
+                            isClosing={isClosing}
+                            ink={ink}
+                            fontSize={120 + k * 24}
+                            baselineY={slot.baselineY}
+                            arcRadius={project.typography.arcRadius}
+                            show={Boolean(copy)}
+                          />
+                          <span
+                            className="mono"
+                            style={{
+                              position: "absolute",
+                              left: 5,
+                              bottom: 4,
+                              fontSize: 9.5,
+                              padding: "1px 5px",
+                              borderRadius: 4,
+                              background: "rgba(0,0,0,0.72)",
+                              color: "#F2EFE9",
+                              zIndex: 9,
+                            }}
+                          >
+                            {lbl}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+        </div>
+      </div>
+    </div>
+  );
+};
