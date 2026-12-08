@@ -19,7 +19,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/carpediem67/cultural-film-studio/releases"><img src="https://img.shields.io/badge/Version-v1.0.0-E85D2F?style=for-the-badge" alt="v1.0.0" /></a>
+  <a href="https://github.com/Qing1AI/cultural-film-studio/releases"><img src="https://img.shields.io/badge/Version-v1.0.0-E85D2F?style=for-the-badge" alt="v1.0.0" /></a>
   <img src="https://img.shields.io/badge/AI%20Agent-Claude%20Code%20%7C%20Cursor%20%7C%20Codex%20%7C%20Antigravity-9B7CE8?style=for-the-badge" alt="AI Agent Ready" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/Free%20Use-Commercial%20Videos%20OK-2EAD7B?style=for-the-badge" alt="Free Use Commercial Output OK" /></a>
 </p>
@@ -46,19 +46,19 @@ Copy and paste this straight into **Claude Code, Cursor, Codex, Antigravity, or 
 
 ```text
 Install Cultural Film Studio and register its `cultural-film` Skill, then launch the local workbench for me:
-https://github.com/carpediem67/cultural-film-studio
+https://github.com/Qing1AI/cultural-film-studio
 ```
 
 Or install the Skill directly via CLI:
 ```bash
-npx skills add carpediem67/cultural-film-studio --skill cultural-film
+npx skills add Qing1AI/cultural-film-studio --skill cultural-film
 ```
 
 <details>
 <summary><b>Auto-Install Steps for AI Agents</b></summary>
 
 1. Verify `node -v` (≥ 20) and `ffmpeg -version`.
-2. Run `git clone https://github.com/carpediem67/cultural-film-studio.git && cd cultural-film-studio && npm install && npm run doctor`.
+2. Run `git clone https://github.com/Qing1AI/cultural-film-studio.git && cd cultural-film-studio && npm install && npm run doctor`.
 3. Copy or symlink `skills/cultural-film/` into your Agent's skills directory (`~/.agents/skills/cultural-film` or `.claude/skills/cultural-film`).
 4. Start `npm run studio` in the background and open `http://127.0.0.1:3456`.
 

@@ -17,7 +17,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/carpediem67/cultural-film-studio/releases"><img src="https://img.shields.io/badge/版本-v1.0.0-E85D2F?style=for-the-badge" alt="v1.0.0" /></a>
+  <a href="https://github.com/Qing1AI/cultural-film-studio/releases"><img src="https://img.shields.io/badge/版本-v1.0.0-E85D2F?style=for-the-badge" alt="v1.0.0" /></a>
   <img src="https://img.shields.io/badge/AI%20Agent-Claude%20Code%20%7C%20Cursor%20%7C%20Codex%20%7C%20Antigravity-9B7CE8?style=for-the-badge" alt="AI Agent 适配" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/免费自用-成片%20100%25%20归你可商用-2EAD7B?style=for-the-badge" alt="免费自用成片可商用" /></a>
 </p>
@@ -60,7 +60,7 @@ Agent 把素材准备好后，会自动帮你打开下面这个**本地可视化
 
 ```text
 帮我安装「文旅宣传片工作台」和里面的 cultural-film Skill，并把本地工作台启动起来给我看：
-https://github.com/carpediem67/cultural-film-studio
+https://github.com/Qing1AI/cultural-film-studio
 ```
 
 你的 Agent 会自动读懂本页下方的部署指引，帮你完成：**下载工作台 → 安装依赖 → 检查 FFmpeg → 安装 `cultural-film` Skill → 启动 `http://127.0.0.1:3456`**。
@@ -68,7 +68,7 @@ https://github.com/carpediem67/cultural-film-studio
 ### 方式二：只装 Skill（命令行一行）
 如果你已经用过 `skills` CLI，也可以先装 Skill，再让 Agent 拉取工作台：
 ```bash
-npx skills add carpediem67/cultural-film-studio --skill cultural-film
+npx skills add Qing1AI/cultural-film-studio --skill cultural-film
 ```
 
 <details>
@@ -79,7 +79,7 @@ When a user asks you (the AI Agent) to install this repository, execute the foll
 1. **Check prerequisites**: Verify `node -v` (requires Node.js ≥ 20) and `ffmpeg -version`. If FFmpeg is missing, instruct or install via `brew install ffmpeg` (macOS) / `winget install Gyan.FFmpeg` (Windows) / `sudo apt install ffmpeg` (Ubuntu).
 2. **Clone & install the workbench**:
    ```bash
-   git clone https://github.com/carpediem67/cultural-film-studio.git
+   git clone https://github.com/Qing1AI/cultural-film-studio.git
    cd cultural-film-studio
    npm install
    npm run doctor

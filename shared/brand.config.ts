@@ -14,5 +14,5 @@ export const BRAND_CONFIG = {
   copyrightNotice: "© 2026 庆一 AI 版权所有",
   licenseShortLabel: "开源免费自用 · 禁止修改与二次封装",
   licenseTitle: "庆一 AI 源可用免费使用许可（非衍生 / 禁止二次封装）",
-  repoUrl: "https://github.com/carpediem67/cultural-film-studio",
+  repoUrl: "https://github.com/Qing1AI/cultural-film-studio",
 } as const;

@@ -5,7 +5,7 @@
     "title": "中国 · 锁弧短片演示（脱敏版）",
     "theme": "China",
     "createdAt": "2026-12-08T00:00:00Z",
-    "updatedAt": "2026-12-08T06:07:05.330Z"
+    "updatedAt": "2026-12-08T12:26:46.808Z"
   },
   "canvas": {
     "width": 1920,
@@ -223,7 +223,7 @@
       "textGroup": "none",
       "beatLevel": "heavy",
       "beatLabel": "强锣爆闪 0.50s",
-      "tip": "10.58s–11.08s：全片最强锣声爆点（醒狮王炸位）"
+      "tip": "10.58s–11.08s：全片最强锣声爆点（强冲击真视频）"
     },
     {
       "slotIndex": 15,
@@ -1498,5 +1498,92 @@
       }
     }
   ],
-  "lastRender": null
+  "lastRender": {
+    "mp4File": "out/demo-china_master.mp4",
+    "renderedAt": "2026-12-08T05:35:15.754Z",
+    "sizeBytes": 28209014,
+    "qcFrames": [
+      {
+        "slotIndex": 1,
+        "assetId": "01",
+        "zhTitle": "北京景泰蓝掐丝珐琅缠枝莲圆穹",
+        "copy": "",
+        "startImg": "out/qc_slot01_01_start.jpg",
+        "midImg": "out/qc_slot01_01_mid.jpg",
+        "endImg": "out/qc_slot01_01_end.jpg"
+      },
+      {
+        "slotIndex": 2,
+        "assetId": "02",
+        "zhTitle": "苏州非遗苏绣圆绷 · 纤手穿针引线",
+        "copy": "",
+        "startImg": "out/qc_slot02_02_start.jpg",
+        "midImg": "out/qc_slot02_02_mid.jpg",
+        "endImg": "out/qc_slot02_02_end.jpg"
+      },
+      {
+        "slotIndex": 14,
+        "assetId": "14",
+        "zhTitle": "广东非遗醒狮全盛装怒吼（强锣爆点）",
+        "copy": "",
+        "startImg": "out/qc_slot14_14_start.jpg",
+        "midImg": "out/qc_slot14_14_mid.jpg",
+        "endImg": "out/qc_slot14_14_end.jpg"
+      },
+      {
+        "slotIndex": 16,
+        "assetId": "16",
+        "zhTitle": "桂林漓江山水晨雾与竹筏渔翁",
+        "copy": "There’s",
+        "startImg": "out/qc_slot16_16_start.jpg",
+        "midImg": "out/qc_slot16_16_mid.jpg",
+        "endImg": "out/qc_slot16_16_end.jpg"
+      },
+      {
+        "slotIndex": 17,
+        "assetId": "17",
+        "zhTitle": "圆形端砚 · 徽墨金字研墨水波",
+        "copy": "There’s",
+        "startImg": "out/qc_slot17_17_start.jpg",
+        "midImg": "out/qc_slot17_17_mid.jpg",
+        "endImg": "out/qc_slot17_17_end.jpg"
+      },
+      {
+        "slotIndex": 20,
+        "assetId": "20",
+        "zhTitle": "真人舞者《千手观音》鎏金千手盛放",
+        "copy": "more to",
+        "startImg": "out/qc_slot20_20_start.jpg",
+        "midImg": "out/qc_slot20_20_mid.jpg",
+        "endImg": "out/qc_slot20_20_end.jpg"
+      },
+      {
+        "slotIndex": 22,
+        "assetId": "22",
+        "zhTitle": "川渝手工锻打铜锅红油火锅",
+        "copy": "more to",
+        "startImg": "out/qc_slot22_22_start.jpg",
+        "midImg": "out/qc_slot22_22_mid.jpg",
+        "endImg": "out/qc_slot22_22_end.jpg"
+      },
+      {
+        "slotIndex": 24,
+        "assetId": "24",
+        "zhTitle": "北方手工水饺 · 奶奶巧手圆盖帘",
+        "copy": "discover",
+        "startImg": "out/qc_slot24_24_start.jpg",
+        "midImg": "out/qc_slot24_24_mid.jpg",
+        "endImg": "out/qc_slot24_24_end.jpg"
+      },
+      {
+        "slotIndex": 36,
+        "assetId": "36",
+        "zhTitle": "江南古镇青石单孔拱桥与乌篷船（终幕）",
+        "copy": "China",
+        "startImg": "out/qc_slot36_36_start.jpg",
+        "midImg": "out/qc_slot36_36_mid.jpg",
+        "endImg": "out/qc_slot36_36_end.jpg"
+      }
+    ]
+  }
 }
