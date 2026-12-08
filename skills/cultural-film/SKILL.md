@@ -11,6 +11,15 @@ copyright: Copyright (c) 2026 庆一 AI (Qingyi AI). All Rights Reserved.
 
 ---
 
+## 首次使用：环境与工作台自检（Agent 必先执行）
+
+每次被用户唤醒制作新宣传片前，先确认本地是否已有 `cultural-film-studio` 工作台目录：
+1. 若用户尚未克隆工作台，引导或直接执行：`git clone https://github.com/carpediem67/cultural-film-studio.git && cd cultural-film-studio && npm install && npm run doctor`（确认 Node.js ≥ 20 与 FFmpeg 就绪）。
+2. 启动后台本地工作台：`npm run studio`（默认运行在 `http://127.0.0.1:3456`），将网址发给用户以便实时审图、听鼓点排片与一键渲染。
+3. **分工原则**：分镜策划、生成静图、写入 `projects/<slug>/project.json`、生成 I2V 英文运镜提示词与无头渲染（`npm run render -- --project <slug>`）由 **AI Agent** 完成；审美拍板、静图过审、听鼓点拖顺序与终片确认交给 **人类在浏览器工作台完成**。
+
+---
+
 ## 核心制作铁律（四条红线）
 
 1. **大致半圆，绝不变形**：构图沿自然宽凸弧过渡（主参考弧顶点 `y=52%`，半径 `R=2200px`），只选天然带弧或可用长焦日月借圆的主体；严禁把人脸、直屋脊或常规建筑鱼眼掰弯，也不凭空编造假水池或假拱桥。确保第三幕叠字镜中央上方干净可读。
