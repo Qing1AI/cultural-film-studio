@@ -747,6 +747,7 @@ export default function App() {
                 <ProjectAudioTab
                   project={project}
                   waveform={waveform}
+                  fileMtimes={fileMtimes}
                   audioState={audioState}
                   onTogglePlay={handleTogglePlay}
                   onSeekToSec={handleSeekToSec}
@@ -761,6 +762,7 @@ export default function App() {
                 <StillsQcTab
                   project={project}
                   fileMtimes={fileMtimes}
+                  onAuditionSlot={handleAuditionSlot}
                   onUpdateAsset={handleUpdateAsset}
                   onUpdateProject={updateProject}
                   onReplaceDetail={replaceDetail}

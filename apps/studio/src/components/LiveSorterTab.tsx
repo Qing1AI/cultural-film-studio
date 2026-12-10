@@ -83,6 +83,7 @@ export const LiveSorterTab: React.FC<Props> = ({
   const [playingCardId, setPlayingCardId] = useState<string | null>(null);
   const [calibratingSlot, setCalibratingSlot] = useState<number | null>(null);
   const [jumpDrafts, setJumpDrafts] = useState<Record<number, string>>({});
+  const [reserveTargets, setReserveTargets] = useState<Record<string, string>>({});
 
   const fps = project.canvas.fps || 24;
   const totalSec = project.canvas.totalFrames / fps;
@@ -137,6 +138,13 @@ export const LiveSorterTab: React.FC<Props> = ({
     0
   );
   const veoPct = Math.round((veoFrames / Math.max(1, project.canvas.totalFrames)) * 100);
+  const totalPairs = Math.max(0, activeIds.length - 1);
+  let altHitCount = 0;
+  for (let i = 1; i < activeIds.length; i++) {
+    const p1 = assetsById[activeIds[i - 1]]?.polarity;
+    const p2 = assetsById[activeIds[i]]?.polarity;
+    if (p1 && p2 && p1 !== p2) altHitCount++;
+  }
 
   const watermarkSrc =
     curAsset.polarity === "L"
@@ -269,12 +277,21 @@ export const LiveSorterTab: React.FC<Props> = ({
       {/* Docked Live Cinema Stage */}
       <div className="stage-dock">
         <div className={`cinema-stage ${beatFlash ? "beat-flash" : ""}`}>
-          <img
-            className="still-bg"
-            style={stageCalStyle}
-            src={projectAssetUrl(project.meta.id, curAsset.stillFile, fileMtimes[curAsset.stillFile])}
-            alt={curAsset.zhTitle}
-          />
+          {fileMtimes[curAsset.stillFile] ? (
+            <img
+              className="still-bg"
+              style={stageCalStyle}
+              src={projectAssetUrl(project.meta.id, curAsset.stillFile, fileMtimes[curAsset.stillFile])}
+              alt={curAsset.zhTitle}
+            />
+          ) : (
+            <div className="missing-still-placeholder" style={{ position: "absolute", inset: 0, zIndex: 1 }}>
+              <span className="badge badge-gold">待 AI 生成静图</span>
+              <span className="mono" style={{ fontSize: 11, color: "var(--text-3)" }}>
+                {curAsset.stillFile}
+              </span>
+            </div>
+          )}
 
           <div className="vid-pool" ref={videoPoolRef}>
             {project.assets
@@ -298,10 +315,23 @@ export const LiveSorterTab: React.FC<Props> = ({
               <path
                 d={arcPath}
                 fill="none"
-                stroke="rgba(217, 167, 74, 0.85)"
-                strokeWidth="4"
+                stroke="#FFEE28"
+                strokeWidth="4.5"
                 strokeDasharray="16 10"
+                opacity="0.92"
               ></path>
+              {curSlot.textGroup !== "none" &&
+                (isClosing ? (
+                  <>
+                    <line x1="540" y1="340" x2="1380" y2="340" stroke="#00F0FF" strokeWidth="3" strokeDasharray="10 7" opacity="0.88" />
+                    <line x1="540" y1="430" x2="1380" y2="430" stroke="#00F0FF" strokeWidth="2.5" strokeDasharray="10 7" opacity="0.72" />
+                  </>
+                ) : (
+                  <>
+                    <line x1="340" y1="454" x2="1580" y2="454" stroke="#00F0FF" strokeWidth="3" strokeDasharray="10 7" opacity="0.88" />
+                    <line x1="340" y1="562" x2="1580" y2="562" stroke="#00F0FF" strokeWidth="2.5" strokeDasharray="10 7" opacity="0.72" />
+                  </>
+                ))}
             </svg>
           )}
 
@@ -349,6 +379,11 @@ export const LiveSorterTab: React.FC<Props> = ({
               </div>
             </div>
             <div className="flex-row">
+              {totalPairs > 0 && (
+                <span className={`badge mono ${altHitCount >= totalPairs - 4 ? "badge-jade" : "badge-gold"}`}>
+                  明暗交替 {altHitCount}/{totalPairs}
+                </span>
+              )}
               <span className="badge badge-jade">真视频占片长 {veoPct}%</span>
               <span className={`badge badge-${curAsset.polarity}`}>
                 {curAsset.polarity === "L" ? "亮底 L" : "暗底 D"}
@@ -493,6 +528,13 @@ export const LiveSorterTab: React.FC<Props> = ({
                     {startSec.toFixed(2)}s–{endSec.toFixed(2)}s
                   </span>
                 </div>
+                {slot.tip && <div className="slot-tip-line">{slot.tip}</div>}
+                <div className="dur-bar-bg">
+                  <div
+                    className={`dur-bar-fill beat-bg-${slot.beatLevel}`}
+                    style={{ width: `${Math.min(100, Math.round(((slot.durationFrames / fps) / 1.35) * 100))}%` }}
+                  ></div>
+                </div>
               </div>
 
               <div
@@ -517,23 +559,43 @@ export const LiveSorterTab: React.FC<Props> = ({
                       loop
                       playsInline
                     ></video>
-                  ) : (
+                  ) : fileMtimes[asset.stillFile] ? (
                     <img
                       style={cardCalStyle}
                       src={projectAssetUrl(project.meta.id, asset.stillFile, fileMtimes[asset.stillFile])}
                       alt={asset.zhTitle}
                       loading="lazy"
                     />
+                  ) : (
+                    <div className="missing-still-placeholder">
+                      <span className="badge badge-gold">待 AI 生成静图</span>
+                      <span className="mono" style={{ fontSize: 10.5, color: "var(--text-3)" }}>
+                        {asset.stillFile}
+                      </span>
+                    </div>
                   )}
                   {showArc && (
-                    <svg className="overlay-svg" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+                    <svg className="overlay-svg" viewBox="0 0 1920 1080" preserveAspectRatio="none" style={{ zIndex: 5 }}>
                       <path
                         d={arcPath}
                         fill="none"
-                        stroke="rgba(217, 167, 74, 0.78)"
-                        strokeWidth="4"
+                        stroke="#FFEE28"
+                        strokeWidth="4.5"
                         strokeDasharray="16 10"
+                        opacity="0.9"
                       ></path>
+                      {slot.textGroup !== "none" &&
+                        (slot.textGroup === "closing" ? (
+                          <>
+                            <line x1="540" y1="340" x2="1380" y2="340" stroke="#00F0FF" strokeWidth="3.5" strokeDasharray="10 7" opacity="0.86" />
+                            <line x1="540" y1="430" x2="1380" y2="430" stroke="#00F0FF" strokeWidth="2.5" strokeDasharray="10 7" opacity="0.72" />
+                          </>
+                        ) : (
+                          <>
+                            <line x1="340" y1="454" x2="1580" y2="454" stroke="#00F0FF" strokeWidth="3.5" strokeDasharray="10 7" opacity="0.86" />
+                            <line x1="340" y1="562" x2="1580" y2="562" stroke="#00F0FF" strokeWidth="2.5" strokeDasharray="10 7" opacity="0.72" />
+                          </>
+                        ))}
                     </svg>
                   )}
                   {showText && slotCopy && (
@@ -613,14 +675,31 @@ export const LiveSorterTab: React.FC<Props> = ({
                       </div>
                     )}
                     <div className="flex-row" style={{ justifyContent: "space-between", marginTop: 2 }}>
-                      <button
-                        className="btn btn-xs"
-                        onClick={() =>
-                          onUpdateAsset(asset.id, { polarity: asset.polarity === "L" ? "D" : "L" })
-                        }
-                      >
-                        切明暗 ({asset.polarity}→{asset.polarity === "L" ? "D" : "L"})
-                      </button>
+                      <div className="flex-row" style={{ gap: 4 }}>
+                        <button
+                          className="btn btn-xs"
+                          onClick={() =>
+                            onUpdateAsset(asset.id, { polarity: asset.polarity === "L" ? "D" : "L" })
+                          }
+                        >
+                          切 {asset.polarity === "L" ? "D" : "L"}
+                        </button>
+                        <button
+                          className={`btn btn-xs ${asset.qcStatus === "redraw" ? "btn-active" : ""}`}
+                          onClick={() => {
+                            onUpdateAsset(asset.id, {
+                              qcStatus: asset.qcStatus === "redraw" ? "approved" : "redraw",
+                            });
+                            onToast(
+                              asset.qcStatus === "redraw"
+                                ? `素材 #${asset.id} 已改回「通过」`
+                                : `已将素材 #${asset.id} 标记为「重绘」（可在 02 静图盲审导出修改清单）`
+                            );
+                          }}
+                        >
+                          {asset.qcStatus === "redraw" ? "取消重绘" : "标重绘"}
+                        </button>
+                      </div>
                       <button
                         className="btn btn-ghost btn-xs"
                         onClick={() =>
@@ -629,7 +708,7 @@ export const LiveSorterTab: React.FC<Props> = ({
                           })
                         }
                       >
-                        恢复默认构图
+                        恢复默认
                       </button>
                     </div>
                   </div>
@@ -637,11 +716,17 @@ export const LiveSorterTab: React.FC<Props> = ({
 
                 <div className="card-body">
                   <div className="card-title">{asset.zhTitle}</div>
+                  {hasVeo && asset.motion.note && (
+                    <div className="veo-audit-pill" title={asset.motion.note}>
+                      [{asset.motion.grade || "OK"} · t={(asset.motion.startOffsetSec || 0).toFixed(2)}s · {asset.motion.playbackRate || 1}×] {asset.motion.note}
+                    </div>
+                  )}
                   <div className="flex-row" style={{ gap: 5 }}>
                     <span className={`badge badge-${asset.polarity}`}>
                       {asset.polarity === "L" ? "亮底 L" : "暗底 D"}
                     </span>
                     <span className="badge mono">素材 #{asset.id}</span>
+                    {asset.qcStatus === "redraw" && <span className="badge badge-accent">待重绘</span>}
                     {hasClash && <span className="badge badge-gold">同明暗连镜</span>}
                   </div>
 
@@ -738,13 +823,34 @@ export const LiveSorterTab: React.FC<Props> = ({
                   </div>
                   <div className="card-body">
                     <div className="card-title">#{asset.id} · {asset.zhTitle}</div>
-                    <div className="flex-row" style={{ justifyContent: "space-between" }}>
+                    <div className="flex-row" style={{ justifyContent: "space-between", gap: 4 }}>
                       <span className={`badge badge-${asset.polarity}`}>
                         {asset.polarity === "L" ? "亮底 L" : "暗底 D"}
                       </span>
-                      <button className="btn btn-xs btn-active" onClick={() => safeReorder(globalIdx, 0, "swap")}>
-                        换入 #01
-                      </button>
+                      <div className="flex-row" style={{ gap: 4 }}>
+                        <span style={{ fontSize: 11, color: "var(--text-3)" }}>换入 #</span>
+                        <input
+                          className="jump-input"
+                          type="number"
+                          min={1}
+                          max={activeCount}
+                          value={reserveTargets[aid] ?? String(Math.min(11, Math.max(1, activeCount - 1)))}
+                          onChange={(e) => setReserveTargets((m) => ({ ...m, [aid]: e.target.value }))}
+                        />
+                        <button
+                          className="btn btn-xs btn-active"
+                          onClick={() => {
+                            const raw = parseInt(
+                              reserveTargets[aid] ?? String(Math.min(11, Math.max(1, activeCount - 1))),
+                              10
+                            );
+                            const targetIdx = Math.max(0, Math.min(activeCount - 1, (raw || 1) - 1));
+                            safeReorder(globalIdx, targetIdx, "swap");
+                          }}
+                        >
+                          换入
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>

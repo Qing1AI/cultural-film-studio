@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from "react";
-import { CheckSquare, Copy, FolderOutput, Magnet, Square, Upload } from "lucide-react";
+import { CheckSquare, ChevronDown, ChevronRight, Copy, FolderOutput, Magnet, Square, Upload } from "lucide-react";
 import type { AssetItem, ProjectData } from "@shared/schema";
 import {
   ingestMotionClips,
@@ -29,6 +29,7 @@ export const MotionHubTab: React.FC<Props> = ({
   const [busyIngest, setBusyIngest] = useState(false);
   const [busyPack, setBusyPack] = useState(false);
   const [busyScan, setBusyScan] = useState(false);
+  const [expandedPrompts, setExpandedPrompts] = useState<Record<string, boolean>>({});
   const batchVideoRef = useRef<HTMLInputElement | null>(null);
 
   const fps = project.canvas.fps || 24;
@@ -53,6 +54,38 @@ export const MotionHubTab: React.FC<Props> = ({
     if (filterMode === "CANDIDATES") return Boolean(a.motion?.videoFile || a.motion?.tier || a.motion?.prompt);
     return true;
   });
+
+  const packedNameById = useMemo(() => {
+    const tierRank = (t?: string) => (t === "tier1" ? 1 : t === "tier2" ? 2 : t === "tier3" ? 3 : 4);
+    const sorted = [...candidateAssets].sort(
+      (a, b) => tierRank(a.motion?.tier) - tierRank(b.motion?.tier) || a.id.localeCompare(b.id)
+    );
+    const map: Record<string, string> = {};
+    sorted.forEach((asset, idx) => {
+      const safeTitle = asset.zhTitle
+        .replace(/[\\/:*?"<>|·\s]+/g, "_")
+        .replace(/^_+|_+$/g, "")
+        .slice(0, 26);
+      map[asset.id] = `${String(idx + 1).padStart(2, "0")}_#${asset.id}_${safeTitle}`;
+    });
+    return map;
+  }, [candidateAssets]);
+
+  const sections = useMemo(() => {
+    if (filterMode !== "CANDIDATES") {
+      return [{ key: "flat", title: "", items: displayed }];
+    }
+    const t1 = displayed.filter((a) => a.motion?.tier === "tier1");
+    const t2 = displayed.filter(
+      (a) => a.motion?.tier === "tier2" || (!a.motion?.tier && (a.motion?.videoFile || a.motion?.prompt))
+    );
+    const t3 = displayed.filter((a) => a.motion?.tier === "tier3");
+    const out: Array<{ key: string; title: string; items: AssetItem[] }> = [];
+    if (t1.length) out.push({ key: "tier1", title: `第一梯队 · 必做核心（长镜 / 强重拍 / 终幕，共 ${t1.length} 镜）`, items: t1 });
+    if (t2.length) out.push({ key: "tier2", title: `第二梯队 · 强推候选（高潜动作与人文温度，共 ${t2.length} 镜）`, items: t2 });
+    if (t3.length) out.push({ key: "tier3", title: `第三梯队 · 可选加分（积分充裕顺手跑，共 ${t3.length} 镜）`, items: t3 });
+    return out;
+  }, [filterMode, displayed]);
 
   const handleIngest = async (files: FileList | null, explicitId?: string) => {
     if (!files?.length) return;
@@ -101,6 +134,238 @@ export const MotionHubTab: React.FC<Props> = ({
     } finally {
       setBusyScan(false);
     }
+  };
+
+  const renderCard = (item: AssetItem) => {
+    const hasVideo = Boolean(item.motion?.videoFile);
+    const stillUrl = projectAssetUrl(project.meta.id, item.stillFile, fileMtimes[item.stillFile]);
+    const videoUrl = item.motion?.videoFile
+      ? projectAssetUrl(project.meta.id, item.motion.videoFile, fileMtimes[item.motion.videoFile])
+      : null;
+    const stripUrl = item.motion?.stripFile
+      ? projectAssetUrl(project.meta.id, item.motion.stripFile, fileMtimes[item.motion.stripFile])
+      : null;
+    const slot = slotByAssetId[item.id];
+    const isSubmitted = Boolean(item.motion?.submitted);
+    const isPromptOpen = Boolean(expandedPrompts[item.id]);
+    const packedStem = packedNameById[item.id];
+
+    return (
+      <div
+        key={item.id}
+        className={`motion-card ${hasVideo ? "motion-ready" : isSubmitted ? "motion-submitted" : ""}`}
+      >
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <div className="frame-16x9" style={{ borderRadius: 8 }}>
+            {videoUrl ? (
+              <video src={videoUrl} poster={fileMtimes[item.stillFile] ? stillUrl : undefined} controls muted loop playsInline preload="metadata"></video>
+            ) : fileMtimes[item.stillFile] ? (
+              <img src={stillUrl} alt={item.zhTitle} loading="lazy" />
+            ) : (
+              <div className="missing-still-placeholder">
+                <span className="badge badge-gold">待 AI 生成首帧静图</span>
+                <span className="mono" style={{ fontSize: 10.5, color: "var(--text-3)" }}>
+                  {item.stillFile}
+                </span>
+              </div>
+            )}
+            <div style={{ position: "absolute", left: 8, top: 8, display: "flex", gap: 5, flexWrap: "wrap" }}>
+              <span className="slot-num">#{item.id}</span>
+              {slot && (
+                <span className="badge mono" style={{ background: "rgba(11,11,13,0.82)", color: "#F2EFE9" }}>
+                  槽#{String(slot.slotIndex).padStart(2, "0")} · {(slot.durationFrames / fps).toFixed(2)}s
+                </span>
+              )}
+              {hasVideo ? (
+                <span className="badge badge-jade">已收片 {item.motion.grade || "OK"}</span>
+              ) : isSubmitted ? (
+                <span className="badge badge-sky">已提单待收片</span>
+              ) : item.motion?.tier ? (
+                <span className="badge badge-gold">待提单</span>
+              ) : (
+                <span className="badge">静帧</span>
+              )}
+            </div>
+          </div>
+
+          <div className="flex-row" style={{ gap: 6 }}>
+            {item.motion?.elstUnlocked && (
+              <span className="badge badge-jade">elst 已解锁 · {item.motion.rawFrames || "?"}f</span>
+            )}
+            {item.motion?.extendedClosing && <span className="badge badge-sky">终幕光流延展</span>}
+            {packedStem && !hasVideo && (
+              <span
+                className="mono"
+                style={{ fontSize: 10.5, color: "var(--sky)" }}
+                title="打包后在 flow_candidates/ 里的中文文件名"
+              >
+                {packedStem}
+              </span>
+            )}
+            <label className="btn btn-xs" style={{ marginLeft: "auto" }}>
+              <Upload size={11} /> 绑定 MP4
+              <input
+                type="file"
+                accept="video/mp4,video/quicktime"
+                style={{ display: "none" }}
+                onChange={(e) => {
+                  void handleIngest(e.target.files, item.id);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+          </div>
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
+          <div className="flex-row" style={{ justifyContent: "space-between", alignItems: "center" }}>
+            <div className="flex-row" style={{ gap: 8 }}>
+              <strong style={{ fontSize: 14 }}>{item.zhTitle}</strong>
+              <select
+                className="select"
+                style={{ width: "auto", padding: "3px 8px", fontSize: 11.5 }}
+                value={item.motion?.tier || ""}
+                onChange={(e) => {
+                  const val = e.target.value as "" | "tier1" | "tier2" | "tier3";
+                  onUpdateAsset(item.id, {
+                    motion: { ...item.motion, tier: val || undefined },
+                  });
+                }}
+              >
+                <option value="">非动效候选</option>
+                <option value="tier1">T1 必做（长镜/重拍）</option>
+                <option value="tier2">T2 强推候选</option>
+                <option value="tier3">T3 备选候选</option>
+              </select>
+            </div>
+
+            <div className="flex-row" style={{ gap: 6 }}>
+              <button
+                className={`btn btn-xs ${isSubmitted ? "btn-sky-active" : ""}`}
+                onClick={() =>
+                  onUpdateAsset(item.id, {
+                    motion: { ...item.motion, submitted: !isSubmitted },
+                  })
+                }
+              >
+                {isSubmitted ? <CheckSquare size={12} /> : <Square size={12} />}
+                {isSubmitted ? "已提单" : "标记已提单"}
+              </button>
+              <button
+                className="btn btn-xs btn-active"
+                disabled={!item.motion?.prompt}
+                onClick={() => {
+                  if (!item.motion?.prompt) return;
+                  navigator.clipboard?.writeText(item.motion.prompt);
+                  onToast(`已复制 #${item.id} 英文运镜 Prompt（适配 ${i2vModel}）`);
+                }}
+              >
+                <Copy size={12} /> 复制 I2V Prompt
+              </button>
+            </div>
+          </div>
+
+          <input
+            className="input inline-qc-input"
+            placeholder="中文动作设计 (motionIdea)：例如驼队沿沙脊缓步向右，机位死锁..."
+            value={item.motion?.motionIdea || ""}
+            onChange={(e) =>
+              onUpdateAsset(item.id, {
+                motion: { ...item.motion, motionIdea: e.target.value },
+              })
+            }
+          />
+
+          {/* Compact collapsible English Prompt (keeps list scannable, 1 click to edit) */}
+          <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+            <div className="flex-row" style={{ justifyContent: "space-between", flexWrap: "nowrap" }}>
+              <button
+                className="btn btn-ghost btn-xs"
+                style={{ padding: "2px 4px", flexShrink: 0 }}
+                onClick={() =>
+                  setExpandedPrompts((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
+                }
+              >
+                {isPromptOpen ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+                {isPromptOpen ? "收起 Prompt 编辑" : "编辑英文 Prompt"}
+              </button>
+              {!isPromptOpen && item.motion?.prompt && (
+                <span className="mono prompt-preview-inline" title={item.motion.prompt}>
+                  {item.motion.prompt}
+                </span>
+              )}
+            </div>
+            {isPromptOpen && (
+              <textarea
+                className="input mono prompt-textarea"
+                rows={3}
+                placeholder="Locked-off static tripod camera, 24fps, 35mm film grain... Zero camera pan, tilt, or zoom."
+                value={item.motion?.prompt || ""}
+                onChange={(e) =>
+                  onUpdateAsset(item.id, {
+                    motion: { ...item.motion, prompt: e.target.value },
+                  })
+                }
+              />
+            )}
+          </div>
+
+          {hasVideo && (
+            <div className="slider-row">
+              <div className="slider-ctrl">
+                <div className="flex-row" style={{ justifyContent: "space-between", fontSize: 11.5 }}>
+                  <span>起播秒数偏移 <span className="mono">startOffsetSec</span></span>
+                  <strong className="mono" style={{ color: "var(--accent)" }}>
+                    {(item.motion.startOffsetSec || 0).toFixed(2)}s
+                  </strong>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="3.0"
+                  step="0.05"
+                  value={item.motion.startOffsetSec || 0}
+                  onChange={(e) =>
+                    onUpdateAsset(item.id, {
+                      motion: { ...item.motion, startOffsetSec: Number(e.target.value) },
+                    })
+                  }
+                />
+              </div>
+              <div className="slider-ctrl">
+                <div className="flex-row" style={{ justifyContent: "space-between", fontSize: 11.5 }}>
+                  <span>播放倍速 <span className="mono">playbackRate</span></span>
+                  <strong className="mono" style={{ color: "var(--gold)" }}>
+                    {(item.motion.playbackRate || 1).toFixed(2)}×
+                  </strong>
+                </div>
+                <input
+                  type="range"
+                  min="0.75"
+                  max="1.8"
+                  step="0.05"
+                  value={item.motion.playbackRate || 1}
+                  onChange={(e) =>
+                    onUpdateAsset(item.id, {
+                      motion: { ...item.motion, playbackRate: Number(e.target.value) },
+                    })
+                  }
+                />
+              </div>
+            </div>
+          )}
+
+          {stripUrl && (
+            <div>
+              <div style={{ fontSize: 11, fontWeight: 700, color: "var(--jade)" }}>
+                6 帧动效体检条（解锁隐藏帧后全段抽帧）：{item.motion.note}
+              </div>
+              <img className="strip-img" src={stripUrl} alt={`#${item.id} 6-frame strip`} loading="lazy" />
+            </div>
+          )}
+        </div>
+      </div>
+    );
   };
 
   return (
@@ -186,208 +451,17 @@ export const MotionHubTab: React.FC<Props> = ({
           </span>
         </div>
         <span style={{ fontSize: 11.5, color: "var(--text-2)" }}>
-          英文运镜 Prompt、提单勾选、起播偏移与倍速均实时自动写入 <span className="mono">project.json</span>
+          按梯队分组展示，点击「编辑英文 Prompt」即可微调并实时自动写入 <span className="mono">project.json</span>
         </span>
       </div>
 
       <div className="motion-list">
-        {displayed.map((item) => {
-          const hasVideo = Boolean(item.motion?.videoFile);
-          const stillUrl = projectAssetUrl(project.meta.id, item.stillFile, fileMtimes[item.stillFile]);
-          const videoUrl = item.motion?.videoFile
-            ? projectAssetUrl(project.meta.id, item.motion.videoFile, fileMtimes[item.motion.videoFile])
-            : null;
-          const stripUrl = item.motion?.stripFile
-            ? projectAssetUrl(project.meta.id, item.motion.stripFile, fileMtimes[item.motion.stripFile])
-            : null;
-          const slot = slotByAssetId[item.id];
-          const isSubmitted = Boolean(item.motion?.submitted);
-
-          return (
-            <div key={item.id} className="motion-card">
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                <div className="frame-16x9" style={{ borderRadius: 8 }}>
-                  {videoUrl ? (
-                    <video src={videoUrl} poster={stillUrl} controls muted loop playsInline preload="metadata"></video>
-                  ) : (
-                    <img src={stillUrl} alt={item.zhTitle} loading="lazy" />
-                  )}
-                  <div style={{ position: "absolute", left: 8, top: 8, display: "flex", gap: 5, flexWrap: "wrap" }}>
-                    <span className="slot-num">#{item.id}</span>
-                    {slot && (
-                      <span className="badge mono" style={{ background: "rgba(11,11,13,0.82)", color: "#F2EFE9" }}>
-                        槽#{String(slot.slotIndex).padStart(2, "0")} · {(slot.durationFrames / fps).toFixed(2)}s
-                      </span>
-                    )}
-                    {hasVideo ? (
-                      <span className="badge badge-jade">已收片 {item.motion.grade || "OK"}</span>
-                    ) : isSubmitted ? (
-                      <span className="badge badge-sky">已提单待收片</span>
-                    ) : item.motion?.tier ? (
-                      <span className="badge badge-gold">待提单</span>
-                    ) : (
-                      <span className="badge">静帧</span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex-row" style={{ gap: 6 }}>
-                  {item.motion?.elstUnlocked && (
-                    <span className="badge badge-jade">elst 已解锁 · {item.motion.rawFrames || "?"}f</span>
-                  )}
-                  {item.motion?.extendedClosing && <span className="badge badge-sky">终幕光流延展</span>}
-                  <label className="btn btn-xs" style={{ marginLeft: "auto" }}>
-                    <Upload size={11} /> 绑定 MP4
-                    <input
-                      type="file"
-                      accept="video/mp4,video/quicktime"
-                      style={{ display: "none" }}
-                      onChange={(e) => {
-                        void handleIngest(e.target.files, item.id);
-                        e.target.value = "";
-                      }}
-                    />
-                  </label>
-                </div>
-              </div>
-
-              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                <div className="flex-row" style={{ justifyContent: "space-between", alignItems: "center" }}>
-                  <div className="flex-row" style={{ gap: 8 }}>
-                    <strong style={{ fontSize: 14 }}>{item.zhTitle}</strong>
-                    <select
-                      className="select"
-                      style={{ width: "auto", padding: "3px 8px", fontSize: 11.5 }}
-                      value={item.motion?.tier || ""}
-                      onChange={(e) => {
-                        const val = e.target.value as "" | "tier1" | "tier2" | "tier3";
-                        onUpdateAsset(item.id, {
-                          motion: { ...item.motion, tier: val || undefined },
-                        });
-                      }}
-                    >
-                      <option value="">非动效候选</option>
-                      <option value="tier1">T1 必做（长镜/重拍）</option>
-                      <option value="tier2">T2 强推候选</option>
-                      <option value="tier3">T3 备选候选</option>
-                    </select>
-                  </div>
-
-                  <div className="flex-row" style={{ gap: 6 }}>
-                    <button
-                      className={`btn btn-xs ${isSubmitted ? "btn-sky-active" : ""}`}
-                      onClick={() =>
-                        onUpdateAsset(item.id, {
-                          motion: { ...item.motion, submitted: !isSubmitted },
-                        })
-                      }
-                    >
-                      {isSubmitted ? <CheckSquare size={12} /> : <Square size={12} />}
-                      {isSubmitted ? "已提单" : "标记已提单"}
-                    </button>
-                    <button
-                      className="btn btn-xs"
-                      disabled={!item.motion?.prompt}
-                      onClick={() => {
-                        if (!item.motion?.prompt) return;
-                        navigator.clipboard?.writeText(item.motion.prompt);
-                        onToast(`已复制 #${item.id} 英文运镜 Prompt（适配 ${i2vModel}）`);
-                      }}
-                    >
-                      <Copy size={12} /> 复制 I2V Prompt
-                    </button>
-                  </div>
-                </div>
-
-                {/* Inline editable motion idea */}
-                <div className="field">
-                  <label>中文动作设计 (motionIdea)</label>
-                  <input
-                    className="input"
-                    style={{ padding: "5px 9px", fontSize: 12 }}
-                    placeholder="例如：驼队沿沙脊缓慢向右走两步，长影跟随移动，机位死锁..."
-                    value={item.motion?.motionIdea || ""}
-                    onChange={(e) =>
-                      onUpdateAsset(item.id, {
-                        motion: { ...item.motion, motionIdea: e.target.value },
-                      })
-                    }
-                  />
-                </div>
-
-                {/* Inline editable English I2V Prompt */}
-                <div className="field">
-                  <label>英文图生视频提单 Prompt（可随时微调，建议保留 Locked-off static camera）</label>
-                  <textarea
-                    className="input mono prompt-textarea"
-                    rows={3}
-                    placeholder="Locked-off static tripod camera, 24fps, 35mm film grain... Zero camera pan, tilt, or zoom."
-                    value={item.motion?.prompt || ""}
-                    onChange={(e) =>
-                      onUpdateAsset(item.id, {
-                        motion: { ...item.motion, prompt: e.target.value },
-                      })
-                    }
-                  />
-                </div>
-
-                {hasVideo && (
-                  <div className="slider-row">
-                    <div className="slider-ctrl">
-                      <div className="flex-row" style={{ justifyContent: "space-between", fontSize: 11.5 }}>
-                        <span>起播秒数偏移 <span className="mono">startOffsetSec</span></span>
-                        <strong className="mono" style={{ color: "var(--accent)" }}>
-                          {(item.motion.startOffsetSec || 0).toFixed(2)}s
-                        </strong>
-                      </div>
-                      <input
-                        type="range"
-                        min="0"
-                        max="3.0"
-                        step="0.05"
-                        value={item.motion.startOffsetSec || 0}
-                        onChange={(e) =>
-                          onUpdateAsset(item.id, {
-                            motion: { ...item.motion, startOffsetSec: Number(e.target.value) },
-                          })
-                        }
-                      />
-                    </div>
-                    <div className="slider-ctrl">
-                      <div className="flex-row" style={{ justifyContent: "space-between", fontSize: 11.5 }}>
-                        <span>播放倍速 <span className="mono">playbackRate</span></span>
-                        <strong className="mono" style={{ color: "var(--gold)" }}>
-                          {(item.motion.playbackRate || 1).toFixed(2)}×
-                        </strong>
-                      </div>
-                      <input
-                        type="range"
-                        min="0.75"
-                        max="1.8"
-                        step="0.05"
-                        value={item.motion.playbackRate || 1}
-                        onChange={(e) =>
-                          onUpdateAsset(item.id, {
-                            motion: { ...item.motion, playbackRate: Number(e.target.value) },
-                          })
-                        }
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {stripUrl && (
-                  <div>
-                    <div style={{ fontSize: 11, fontWeight: 700, color: "var(--jade)" }}>
-                      6 帧动效体检条（解锁隐藏帧后全段抽帧）：{item.motion.note}
-                    </div>
-                    <img className="strip-img" src={stripUrl} alt={`#${item.id} 6-frame strip`} loading="lazy" />
-                  </div>
-                )}
-              </div>
-            </div>
-          );
-        })}
+        {sections.map((sec) => (
+          <React.Fragment key={sec.key}>
+            {sec.title && <div className="tier-section-head">{sec.title}</div>}
+            {sec.items.map(renderCard)}
+          </React.Fragment>
+        ))}
       </div>
     </div>
   );

@@ -368,6 +368,7 @@ export function createApiRouter(getServerOrigin: () => string): express.Router {
           enTitle: stem,
           area: "自定义上传",
           shotBrief: "",
+          imagePrompt: "",
           polarity: pol,
           stillFile: rel,
           qcStatus: "pending",

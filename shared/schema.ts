@@ -82,6 +82,8 @@ export const AssetItemSchema = z.object({
   area: z.string().default(""),
   /** Director storyboard description / arc rationale (separate from user qcNote feedback) */
   shotBrief: z.string().default(""),
+  /** Optional full English image generation prompt stored by Agent for deterministic redraws */
+  imagePrompt: z.string().default(""),
   polarity: PolaritySchema.default("L"),
   stillFile: z.string(),
   qcStatus: QcStatusSchema.default("pending"),

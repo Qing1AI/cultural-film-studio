@@ -5,7 +5,7 @@
     "title": "中国 · 锁弧短片演示（脱敏版）",
     "theme": "China",
     "createdAt": "2026-12-08T00:00:00Z",
-    "updatedAt": "2026-12-08T15:50:42.837Z"
+    "updatedAt": "2026-12-08T18:14:52.072Z"
   },
   "directorPlan": {
     "logline": "用一道自然宽凸弧贯穿 24 秒山河人间：从敦煌大漠破晓出发，走过梯田水乡、非遗匠心、当代基建与市井烟火，在极速八连闪切后落于纳木错雪山破晓。",
@@ -506,6 +506,7 @@
       "zhTitle": "北京景泰蓝掐丝珐琅缠枝莲圆穹",
       "enTitle": "",
       "area": "北京 · 非遗工艺",
+      "shotBrief": "",
       "polarity": "L",
       "stillFile": "stills/shot_01.jpg",
       "qcStatus": "approved",
@@ -518,6 +519,7 @@
       },
       "motion": {
         "tier": "tier1",
+        "submitted": false,
         "motionIdea": "暖金晨光缓缓拂过鎏金掐丝与宝石蓝珐琅花瓣，微尘轻浮",
         "prompt": "Locked-off static 85mm museum cinema macro camera, 24fps, 35mm Kodak Portra film grain. Keep the curved cobalt-blue and crimson lotus Chinese cloisonne enamel dome strictly fixed in frame against warm pale parchment background. A slow, poetic beam of warm golden museum morning light glides gracefully across the raised gilded bronze filigree wirework and jewel-like glazed enamel petals. Zero camera pan or zoom.",
         "videoFile": "videos/shot_01.mp4",
@@ -536,6 +538,7 @@
       "zhTitle": "苏州非遗苏绣圆绷 · 纤手穿针引线",
       "enTitle": "",
       "area": "苏州 · 江南非遗",
+      "shotBrief": "",
       "polarity": "L",
       "stillFile": "stills/shot_02.jpg",
       "qcStatus": "approved",
@@ -548,6 +551,7 @@
       },
       "motion": {
         "tier": "tier1",
+        "submitted": false,
         "motionIdea": "绣娘纤手稳稳向上提起银针、牵引朱红丝线优雅绷直",
         "prompt": "Locked-off static 85mm cinema macro camera, 24fps, 35mm Kodak Portra film aesthetic. Keep the round bamboo Suzhou embroidery hoop and pale luminous morning backdrop strictly fixed. The artisan's graceful fingers smoothly draw a fine silver needle upward through the taut cream silk, pulling a shimmering filament of crimson silk thread taut across the embroidery. Zero camera movement.",
         "videoFile": "videos/shot_02.mp4",
@@ -566,6 +570,7 @@
       "zhTitle": "成都金沙三千年「太阳神鸟」纯金箔圆饰",
       "enTitle": "",
       "area": "四川 · 古蜀文明",
+      "shotBrief": "",
       "polarity": "D",
       "stillFile": "stills/shot_03.jpg",
       "qcStatus": "approved",
@@ -577,6 +582,7 @@
         "offsetY": 0
       },
       "motion": {
+        "submitted": false,
         "motionIdea": "",
         "prompt": "",
         "videoFile": null,
@@ -594,6 +600,7 @@
       "zhTitle": "汉代青龙浮雕圆形瓦当",
       "enTitle": "",
       "area": "陕西 · 秦汉建筑",
+      "shotBrief": "",
       "polarity": "L",
       "stillFile": "stills/shot_04.jpg",
       "qcStatus": "approved",
@@ -605,6 +612,7 @@
         "offsetY": 0
       },
       "motion": {
+        "submitted": false,
         "motionIdea": "",
         "prompt": "",
         "videoFile": null,
@@ -622,6 +630,7 @@
       "zhTitle": "唐代方孔圆钱「開元通寶」暗底金光",
       "enTitle": "",
       "area": "长安 · 盛唐气象",
+      "shotBrief": "",
       "polarity": "D",
       "stillFile": "stills/shot_05.jpg",
       "qcStatus": "approved",
@@ -633,6 +642,7 @@
         "offsetY": 0
       },
       "motion": {
+        "submitted": false,
         "motionIdea": "",
         "prompt": "",
         "videoFile": null,
@@ -650,6 +660,7 @@
       "zhTitle": "北京天坛祈年殿宝蓝琉璃瓦圆顶夜景",
       "enTitle": "",
       "area": "北京 · 古建地标",
+      "shotBrief": "",
       "polarity": "D",
       "stillFile": "stills/shot_06.jpg",
       "qcStatus": "approved",
@@ -661,6 +672,7 @@
         "offsetY": -10
       },
       "motion": {
+        "submitted": false,
         "motionIdea": "",
         "prompt": "",
         "videoFile": null,
@@ -678,6 +690,7 @@
       "zhTitle": "福建永定土楼同心圆夯土瓦顶",
       "enTitle": "",
       "area": "福建 · 世界遗产",
+      "shotBrief": "",
       "polarity": "D",
       "stillFile": "stills/shot_07.jpg",
       "qcStatus": "approved",
@@ -689,6 +702,7 @@
         "offsetY": -18
       },
       "motion": {
+        "submitted": false,
         "motionIdea": "",
         "prompt": "",
         "videoFile": null,
@@ -706,6 +720,7 @@
       "zhTitle": "故宫汉白玉日晷（深蓝晴空）",
       "enTitle": "",
       "area": "北京 · 紫禁城",
+      "shotBrief": "",
       "polarity": "D",
       "stillFile": "stills/shot_08.jpg",
       "qcStatus": "approved",
@@ -717,6 +732,7 @@
         "offsetY": 0
       },
       "motion": {
+        "submitted": false,
         "motionIdea": "",
         "prompt": "",
         "videoFile": null,
@@ -734,6 +750,7 @@
       "zhTitle": "北京国家大剧院钛金属半圆穹顶",
       "enTitle": "",
       "area": "北京 · 现代建筑",
+      "shotBrief": "",
       "polarity": "D",
       "stillFile": "stills/shot_09.jpg",
       "qcStatus": "approved",
@@ -745,6 +762,7 @@
         "offsetY": -8
       },
       "motion": {
+        "submitted": false,
         "motionIdea": "",
         "prompt": "",
         "videoFile": null,
@@ -762,6 +780,7 @@
       "zhTitle": "北京鸟巢国家体育场全景（红碗钢构）",
       "enTitle": "",
       "area": "北京 · 双奥地标",
+      "shotBrief": "",
       "polarity": "L",
       "stillFile": "stills/shot_10.jpg",
       "qcStatus": "approved",
@@ -773,6 +792,7 @@
         "offsetY": -8
       },
       "motion": {
+        "submitted": false,
         "motionIdea": "",
         "prompt": "",
         "videoFile": null,
@@ -790,6 +810,7 @@
       "zhTitle": "中国嫦娥探月着陆器与五星红旗",
       "enTitle": "",
       "area": "深空 · 航天里程碑",
+      "shotBrief": "",
       "polarity": "D",
       "stillFile": "stills/shot_11.jpg",
       "qcStatus": "approved",
@@ -802,6 +823,7 @@
       },
       "motion": {
         "tier": "tier3",
+        "submitted": false,
         "motionIdea": "锐利太阳光影缓缓扫过金箔着陆器与五星红旗、月尘微烁",
         "prompt": "Locked-off static 50mm documentary space cinema camera, 24fps, crisp realistic 35mm film aesthetic. Keep the curved grey lunar regolith horizon, golden foil lunar lander, and distant blue Earth strictly fixed. Crisp dramatic sunlight shifts subtly across the gold foil and flag. Zero camera pan or zoom.",
         "videoFile": null,
@@ -819,6 +841,7 @@
       "zhTitle": "上海陆家嘴三件套清晨落月（600mm）",
       "enTitle": "",
       "area": "上海 · 现代天际",
+      "shotBrief": "",
       "polarity": "L",
       "stillFile": "stills/shot_12.jpg",
       "qcStatus": "approved",
@@ -830,6 +853,7 @@
         "offsetY": 72
       },
       "motion": {
+        "submitted": false,
         "motionIdea": "",
         "prompt": "",
         "videoFile": null,
@@ -847,6 +871,7 @@
       "zhTitle": "中秋手工金黄雕花月饼",
       "enTitle": "",
       "area": "华夏 · 传统节俗",
+      "shotBrief": "",
       "polarity": "D",
       "stillFile": "stills/shot_13.jpg",
       "qcStatus": "approved",
@@ -858,6 +883,7 @@
         "offsetY": 14
       },
       "motion": {
+        "submitted": false,
         "motionIdea": "",
         "prompt": "",
         "videoFile": null,
@@ -875,6 +901,7 @@
       "zhTitle": "广东非遗醒狮全盛装怒吼（强锣爆点）",
       "enTitle": "",
       "area": "广东 · 岭南非遗",
+      "shotBrief": "",
       "polarity": "D",
       "stillFile": "stills/shot_14.jpg",
       "qcStatus": "approved",
@@ -887,6 +914,7 @@
       },
       "motion": {
         "tier": "tier1",
+        "submitted": false,
         "motionIdea": "琥珀大眼威严眨动睁开、雪白绒毛双耳抖动、红金狮被如浪轻涌",
         "prompt": "Locked-off static 50mm theatrical cinema camera, 24fps, 35mm Kodak Vision3 film grain. Keep the wide sweeping Cantonese Awakening Lion framing strictly locked against pitch-black darkness. The lion's glossy amber eyes blink decisively open, its fluffy white ears twitch forward, and its crimson-and-gold brocade cape ripples powerfully outward. Zero camera pan or zoom.",
         "videoFile": "videos/shot_14.mp4",
@@ -905,6 +933,7 @@
       "zhTitle": "中国传统苏扇「水墨山水折扇」180°",
       "enTitle": "",
       "area": "江南 · 文人雅器",
+      "shotBrief": "",
       "polarity": "L",
       "stillFile": "stills/shot_15.jpg",
       "qcStatus": "approved",
@@ -916,6 +945,7 @@
         "offsetY": 0
       },
       "motion": {
+        "submitted": false,
         "motionIdea": "",
         "prompt": "",
         "videoFile": null,
@@ -933,6 +963,7 @@
       "zhTitle": "桂林漓江山水晨雾与竹筏渔翁",
       "enTitle": "",
       "area": "广西 · 山水甲天下",
+      "shotBrief": "",
       "polarity": "L",
       "stillFile": "stills/shot_16.jpg",
       "qcStatus": "approved",
@@ -945,6 +976,7 @@
       },
       "motion": {
         "tier": "tier1",
+        "submitted": false,
         "motionIdea": "银白山雾缓缓掠过翡翠单峰、渔翁竹筏带双鸬鹚轻划江面",
         "prompt": "Locked-off static 85mm Kodak Portra dawn cinema camera, 24fps. Keep the rounded emerald Guilin karst mountain dome strictly fixed along the horizon. Silky pearlescent silver mountain mist drifts smoothly across the ridge while the lone bamboo raft glides peacefully across the glassy emerald Li River below. Zero camera pan or zoom.",
         "videoFile": "videos/shot_16.mp4",
@@ -963,6 +995,7 @@
       "zhTitle": "圆形端砚 · 徽墨金字研墨水波",
       "enTitle": "",
       "area": "文房 · 笔墨非遗",
+      "shotBrief": "",
       "polarity": "D",
       "stillFile": "stills/shot_17.jpg",
       "qcStatus": "approved",
@@ -975,6 +1008,7 @@
       },
       "motion": {
         "tier": "tier2",
+        "submitted": false,
         "motionIdea": "书生指尖执徽墨轻旋研磨、镜面黑墨荡开暖金烛光同心波纹",
         "prompt": "Locked-off static 85mm candlelit cinema macro camera, 24fps, 35mm film grain. Keep the round carved Duan stone inkstone strictly locked against velvety darkness. Fingertips glide the antique gilded Huizhou inkstick slowly in a smooth circular motion, sending warm amber ripples across the glossy black ink pool. Zero camera movement.",
         "videoFile": "videos/shot_17.mp4",
@@ -993,6 +1027,7 @@
       "zhTitle": "中国非遗「黑漆螺钿松鹤亭台圆漆盒」",
       "enTitle": "",
       "area": "扬州 · 漆艺非遗",
+      "shotBrief": "",
       "polarity": "D",
       "stillFile": "stills/shot_18.jpg",
       "qcStatus": "approved",
@@ -1004,6 +1039,7 @@
         "offsetY": 0
       },
       "motion": {
+        "submitted": false,
         "motionIdea": "",
         "prompt": "",
         "videoFile": null,
@@ -1021,6 +1057,7 @@
       "zhTitle": "泉州蟳埔女正脸「簪花围」肖像",
       "enTitle": "",
       "area": "福建 · 海洋民俗",
+      "shotBrief": "",
       "polarity": "L",
       "stillFile": "stills/shot_19.jpg",
       "qcStatus": "approved",
@@ -1033,6 +1070,7 @@
       },
       "motion": {
         "tier": "tier2",
+        "submitted": false,
         "motionIdea": "闽南少女温柔自然眨眼浅笑、碎发与茉莉花瓣在海风中轻晃",
         "prompt": "Locked-off static 135mm editorial cinema portrait camera, 24fps, 35mm Kodak Portra 400 film grain. Keep the serene Quanzhou Xunpu woman and her semicircular floral Zanhua crown strictly framed against spotless misty-white coastal sky. Natural gentle blink and soft breeze rustling petals. Zero camera pan or zoom.",
         "videoFile": null,
@@ -1050,6 +1088,7 @@
       "zhTitle": "真人舞者《千手观音》鎏金千手盛放",
       "enTitle": "",
       "area": "舞台 · 东方美学",
+      "shotBrief": "",
       "polarity": "D",
       "stillFile": "stills/shot_20.jpg",
       "qcStatus": "approved",
@@ -1062,6 +1101,7 @@
       },
       "motion": {
         "tier": "tier1",
+        "submitted": false,
         "motionIdea": "数十双真实鎏金手臂如波浪层叠向外绽放、暖金剧场光流转",
         "prompt": "Locked-off static 85mm live-theatre cinema camera, 24fps, 35mm Kodak Vision3 aesthetic. Keep the pitch-black upper void clean and camera strictly locked. The concentric golden semicircle of synchronized dancers' gilded arms ripples and blooms gracefully outward in a living wave of shimmering antique gold light. Zero camera movement.",
         "videoFile": "videos/shot_20.mp4",
@@ -1080,6 +1120,7 @@
       "zhTitle": "江西婺源篁岭晒秋圆竹匾辣椒玉米",
       "enTitle": "",
       "area": "江西 · 农耕诗意",
+      "shotBrief": "",
       "polarity": "L",
       "stillFile": "stills/shot_21.jpg",
       "qcStatus": "approved",
@@ -1091,6 +1132,7 @@
         "offsetY": -4
       },
       "motion": {
+        "submitted": false,
         "motionIdea": "",
         "prompt": "",
         "videoFile": null,
@@ -1108,6 +1150,7 @@
       "zhTitle": "川渝手工锻打铜锅红油火锅",
       "enTitle": "",
       "area": "川渝 · 烟火人间",
+      "shotBrief": "",
       "polarity": "D",
       "stillFile": "stills/shot_22.jpg",
       "qcStatus": "approved",
@@ -1120,6 +1163,7 @@
       },
       "motion": {
         "tier": "tier2",
+        "submitted": false,
         "motionIdea": "红油剧烈咕嘟沸腾翻滚、八角干辣椒微颤、热辣白汽腾起入暗空",
         "prompt": "Locked-off static 85mm macro cinema camera, 24fps, 35mm Kodak Vision3 aesthetic. Keep the hammered copper pot curved rim strictly locked against pitch black. Rich glossy crimson Sichuan chili oil bubbles vigorously while fragrant white steam swirls cleanly upward into the dark void. Zero camera movement.",
         "videoFile": "videos/shot_22.mp4",
@@ -1138,6 +1182,7 @@
       "zhTitle": "传统春节大盘红鞭炮与火星",
       "enTitle": "",
       "area": "华夏 · 岁时烟火",
+      "shotBrief": "",
       "polarity": "D",
       "stillFile": "stills/shot_23.jpg",
       "qcStatus": "approved",
@@ -1149,6 +1194,7 @@
         "offsetY": 0
       },
       "motion": {
+        "submitted": false,
         "motionIdea": "",
         "prompt": "",
         "videoFile": null,
@@ -1166,6 +1212,7 @@
       "zhTitle": "北方手工水饺 · 奶奶巧手圆盖帘",
       "enTitle": "",
       "area": "北方 · 家的味道",
+      "shotBrief": "",
       "polarity": "L",
       "stillFile": "stills/shot_24.jpg",
       "qcStatus": "approved",
@@ -1178,6 +1225,7 @@
       },
       "motion": {
         "tier": "tier1",
+        "submitted": false,
         "motionIdea": "奶奶面粉双手轻捏最后一道月牙褶边落饺、冬日窗光微浮面粉",
         "prompt": "Locked-off static 85mm cinema macro camera, 24fps, 35mm Kodak Portra film grain. Keep the round woven golden sorghum-stalk dumpling mat strictly locked in frame. Warm flour-dusted hands gently pinch the final crescent pleat and lay a fresh handmade white dumpling onto the center ring. Zero camera movement.",
         "videoFile": "videos/shot_24.mp4",
@@ -1196,6 +1244,7 @@
       "zhTitle": "贵州黔东南「苗族纯银百鸟朝凤大银冠」",
       "enTitle": "",
       "area": "贵州 · 民族银饰",
+      "shotBrief": "",
       "polarity": "D",
       "stillFile": "stills/shot_25.jpg",
       "qcStatus": "approved",
@@ -1207,6 +1256,7 @@
         "offsetY": 10
       },
       "motion": {
+        "submitted": false,
         "motionIdea": "",
         "prompt": "",
         "videoFile": null,
@@ -1224,6 +1274,7 @@
       "zhTitle": "传统非遗沙燕丝绸风筝双翼",
       "enTitle": "",
       "area": "京津潍 · 纸鸢非遗",
+      "shotBrief": "",
       "polarity": "L",
       "stillFile": "stills/shot_26.jpg",
       "qcStatus": "approved",
@@ -1235,6 +1286,7 @@
         "offsetY": 16
       },
       "motion": {
+        "submitted": false,
         "motionIdea": "",
         "prompt": "",
         "videoFile": null,
@@ -1252,6 +1304,7 @@
       "zhTitle": "中国象棋红木雕「帥」圆子",
       "enTitle": "",
       "area": "国粹 · 博弈雅趣",
+      "shotBrief": "",
       "polarity": "D",
       "stillFile": "stills/shot_27.jpg",
       "qcStatus": "approved",
@@ -1263,6 +1316,7 @@
         "offsetY": 22
       },
       "motion": {
+        "submitted": false,
         "motionIdea": "",
         "prompt": "",
         "videoFile": null,
@@ -1280,6 +1334,7 @@
       "zhTitle": "老北京冰糖葫芦草靶子半圆红果",
       "enTitle": "",
       "area": "北京 · 市井冬味",
+      "shotBrief": "",
       "polarity": "L",
       "stillFile": "stills/shot_28.jpg",
       "qcStatus": "approved",
@@ -1291,6 +1346,7 @@
         "offsetY": 0
       },
       "motion": {
+        "submitted": false,
         "motionIdea": "",
         "prompt": "",
         "videoFile": null,
@@ -1308,6 +1364,7 @@
       "zhTitle": "宜兴紫砂壶 · 沸水淋壶养壶茶汽",
       "enTitle": "",
       "area": "江苏 · 东方茶道",
+      "shotBrief": "",
       "polarity": "D",
       "stillFile": "stills/shot_29.jpg",
       "qcStatus": "approved",
@@ -1320,6 +1377,7 @@
       },
       "motion": {
         "tier": "tier2",
+        "submitted": false,
         "motionIdea": "晶莹沸水倾泻淋过紫砂壶盖、哑光泥面瞬变润泽包浆、白汽升腾",
         "prompt": "Locked-off static 85mm cinema macro camera, 24fps, dark atmospheric Chinese teahouse lighting. Keep the spherical Yixing Zisha clay teapot strictly locked against pitch black. A delicate glistening stream of steaming hot water pours smoothly over the rounded lid as curling white oolong steam rises gently. Zero camera movement.",
         "videoFile": null,
@@ -1337,6 +1395,7 @@
       "zhTitle": "杭州西湖龙井春茶圆山与飞檐茶亭",
       "enTitle": "",
       "area": "浙江 · 江南茶山",
+      "shotBrief": "",
       "polarity": "L",
       "stillFile": "stills/shot_30.jpg",
       "qcStatus": "approved",
@@ -1348,6 +1407,7 @@
         "offsetY": 0
       },
       "motion": {
+        "submitted": false,
         "motionIdea": "",
         "prompt": "",
         "videoFile": null,
@@ -1365,6 +1425,7 @@
       "zhTitle": "敦煌鸣沙山真实风纹沙脊与月牙泉古阁",
       "enTitle": "",
       "area": "甘肃 · 丝路大漠",
+      "shotBrief": "",
       "polarity": "L",
       "stillFile": "stills/shot_31.jpg",
       "qcStatus": "approved",
@@ -1376,6 +1437,7 @@
         "offsetY": 4
       },
       "motion": {
+        "submitted": false,
         "motionIdea": "",
         "prompt": "",
         "videoFile": null,
@@ -1393,6 +1455,7 @@
       "zhTitle": "黑龙江扎龙雪原丹顶鹤展翼",
       "enTitle": "",
       "area": "东北 · 湿地生灵",
+      "shotBrief": "",
       "polarity": "L",
       "stillFile": "stills/shot_32.jpg",
       "qcStatus": "approved",
@@ -1404,6 +1467,7 @@
         "offsetY": -4
       },
       "motion": {
+        "submitted": false,
         "motionIdea": "",
         "prompt": "",
         "videoFile": null,
@@ -1421,6 +1485,7 @@
       "zhTitle": "东北雪乡真实蓝调雪蘑菇木屋",
       "enTitle": "",
       "area": "黑龙江 · 林海雪原",
+      "shotBrief": "",
       "polarity": "D",
       "stillFile": "stills/shot_33.jpg",
       "qcStatus": "approved",
@@ -1432,6 +1497,7 @@
         "offsetY": 8
       },
       "motion": {
+        "submitted": false,
         "motionIdea": "",
         "prompt": "",
         "videoFile": null,
@@ -1449,6 +1515,7 @@
       "zhTitle": "杭州奥体中心「大莲花」28瓣钢构穹顶",
       "enTitle": "",
       "area": "浙江 · 现代地标",
+      "shotBrief": "",
       "polarity": "L",
       "stillFile": "stills/shot_34.jpg",
       "qcStatus": "approved",
@@ -1460,6 +1527,7 @@
         "offsetY": 16
       },
       "motion": {
+        "submitted": false,
         "motionIdea": "",
         "prompt": "",
         "videoFile": null,
@@ -1477,6 +1545,7 @@
       "zhTitle": "武当山古老石雕太极阴阳鱼圆盘",
       "enTitle": "",
       "area": "湖北 · 东方哲学",
+      "shotBrief": "",
       "polarity": "L",
       "stillFile": "stills/shot_35.jpg",
       "qcStatus": "approved",
@@ -1488,6 +1557,7 @@
         "offsetY": 14
       },
       "motion": {
+        "submitted": false,
         "motionIdea": "",
         "prompt": "",
         "videoFile": null,
@@ -1505,6 +1575,7 @@
       "zhTitle": "江南古镇青石单孔拱桥与乌篷船（终幕）",
       "enTitle": "",
       "area": "江南 · 水乡终章",
+      "shotBrief": "",
       "polarity": "L",
       "stillFile": "stills/shot_36.jpg",
       "qcStatus": "approved",
@@ -1517,6 +1588,7 @@
       },
       "motion": {
         "tier": "tier1",
+        "submitted": false,
         "motionIdea": "乌篷船摇橹穿桥、镜面水波荡开、江南晨雾微漾",
         "prompt": "Locked-off static wide-angle cinema camera, 24fps, 35mm Kodak Portra film aesthetic. Keep the mossy bluestone single-arch bridge and pale misty Jiangnan morning sky strictly fixed. The traditional wooden Wupeng boat glides slowly through the arch as concentric glassy ripples spread across the canal water. Zero camera pan or zoom.",
         "videoFile": "videos/shot_36.mp4",

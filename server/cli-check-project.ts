@@ -77,7 +77,13 @@ async function main() {
     missing.forEach((m) => console.error(`   - ${m}`));
     process.exit(2);
   }
+  const auditSheet1 = path.join(pDir, "work", "audit_arc_01.jpg");
+  if (project.assets.length > 0 && !fs.existsSync(auditSheet1)) {
+    console.log(`\n📐 Reminder: Gate-2 arc audit sheets not generated yet! Run:`);
+    console.log(`   npm run audit-sheets -- --project ${slug}`);
+  }
   console.log(`\n🔗 Studio Deep Links (make sure \`npm run studio\` is running):`);
+  console.log(`   Treatment  : http://127.0.0.1:3456/?project=${slug}&tab=project`);
   console.log(`   Stills QC  : http://127.0.0.1:3456/?project=${slug}&tab=stills`);
   console.log(`   Motion Hub : http://127.0.0.1:3456/?project=${slug}&tab=motion`);
   console.log(`   Live Sorter: http://127.0.0.1:3456/?project=${slug}&tab=sorter\n`);

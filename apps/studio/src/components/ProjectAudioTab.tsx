@@ -14,6 +14,7 @@ import {
 interface Props {
   project: ProjectData;
   waveform: number[];
+  fileMtimes: Record<string, number>;
   audioState: { isPlaying: boolean; currentTime: number };
   onTogglePlay: () => void;
   onSeekToSec: (sec: number, autoplay?: boolean) => void;
@@ -27,6 +28,7 @@ interface Props {
 export const ProjectAudioTab: React.FC<Props> = ({
   project,
   waveform,
+  fileMtimes,
   audioState,
   onTogglePlay,
   onSeekToSec,
@@ -70,6 +72,32 @@ export const ProjectAudioTab: React.FC<Props> = ({
   const fps = project.canvas.fps || 24;
   const totalSec = project.canvas.totalFrames / fps;
   const audioDur = project.audio.durationSec || totalSec;
+  const existingStillsCount = project.assets.filter((a) => Boolean(fileMtimes[a.stillFile])).length;
+  const missingStillsCount = Math.max(0, project.assets.length - existingStillsCount);
+
+  const buildAgentSyncPrompt = () => {
+    const activeAudio = project.audio.masteredFile || project.audio.sourceFile || "未上传";
+    const lines = [
+      `我已在「文旅宣传片工作台」更新了项目 \`projects/${project.meta.id}/project.json\`（${project.meta.title}），请直接重新读取磁盘最新 \`project.json\` 继续执行：`,
+      `- 当前配乐：\`${activeAudio}\`（曲长 ${audioDur.toFixed(2)}s，成片 ${totalSec.toFixed(2)}s / ${project.canvas.totalFrames}f，${project.slots.length} 卡真鼓点已自动吸附）`,
+      `- 四幕叠字：${project.typography.acts.act3_a} / ${project.typography.acts.act3_b} / ${project.typography.acts.act3_c} / ${project.typography.acts.closing}`,
+    ];
+    if (project.assets.length === 0 || missingStillsCount > 0) {
+      lines.push(
+        `- 下一步：当前 \`projects/${project.meta.id}/stills/\` 还有 **${missingStillsCount || project.slots.length} 张静图尚未生成**，请严格按照 \`skills/cultural-film/SKILL.md\` 里的宽凸半圆英文骨架（顶点 y=50%–54%，边缘 y=68%–76%，上半幅净空），立刻批量生成全部 16:9 锁弧静图，并跑 \`npm run check-project -- --project ${project.meta.id} --fix-polarity && npm run audit-sheets -- --project ${project.meta.id}\` 自检通过后通知我审图！`
+      );
+    } else {
+      lines.push(
+        `- 下一步：请按我刚更新的配乐、鼓点槽位与四幕叠字继续推进当前项目。`
+      );
+    }
+    return lines.join("\n");
+  };
+
+  const handleCopyAgentSync = () => {
+    navigator.clipboard?.writeText(buildAgentSyncPrompt());
+    onToast("已复制同步指令！直接粘贴发给 Codex / Claude Code 即可按你的新配乐立刻继续");
+  };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -163,7 +191,7 @@ export const ProjectAudioTab: React.FC<Props> = ({
       const res = await uploadAudio(project.meta.id, file);
       onReplaceDetail(res);
       onToast(
-        `已导入配乐（${res.project.audio.durationSec.toFixed(2)}s），已自动适配成片时长并吸附真鼓点！`
+        `已保存配乐至 project.json（${res.project.audio.durationSec.toFixed(2)}s，鼓点已对齐）！点下方「复制指令发 AI」即可回传给 Codex`
       );
     } catch (err) {
       onToast(`配乐上传失败：${err instanceof Error ? err.message : String(err)}`);
@@ -431,6 +459,31 @@ export const ProjectAudioTab: React.FC<Props> = ({
               <span className="mono">
                 {project.audio.masteredFile || project.audio.sourceFile || "未载入音频"}（曲长 {audioDur.toFixed(2)}s）
               </span>
+            </div>
+          </div>
+
+          {/* Agent Handoff Sync Strip */}
+          <div
+            className="info-box"
+            style={{
+              borderColor: missingStillsCount > 0 ? "var(--accent-border)" : "var(--jade-border)",
+              background: missingStillsCount > 0 ? "var(--accent-soft)" : "var(--jade-soft)",
+            }}
+          >
+            <div className="flex-row" style={{ justifyContent: "space-between", gap: 10 }}>
+              <div style={{ fontSize: 12, lineHeight: 1.55 }}>
+                <strong style={{ color: "var(--text)" }}>
+                  {missingStillsCount > 0
+                    ? `配乐已写入 project.json · 尚有 ${missingStillsCount} 张分镜静图待 AI 生成`
+                    : "配乐与真鼓点已实时落盘 project.json（浏览器无法自动唤醒外部 Agent）"}
+                </strong>
+                <div style={{ fontSize: 11.5, color: "var(--text-2)" }}>
+                  上传新音乐或修改文案后，点击右侧按钮复制同步指令，粘贴发给 Codex / Claude Code 即可按最新音轨继续干活。
+                </div>
+              </div>
+              <button className="btn btn-accent btn-xs" style={{ flexShrink: 0 }} onClick={handleCopyAgentSync}>
+                <Copy size={12} /> {missingStillsCount > 0 ? "复制指令让 AI 立即生图" : "复制配乐同步指令发 AI"}
+              </button>
             </div>
           </div>
 

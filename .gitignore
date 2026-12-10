@@ -12,4 +12,5 @@ projects/*
 !projects/demo-china/
 projects/demo-china/out/
 projects/demo-china/tmp/
+projects/demo-china/work/
 .remotion-cache/
