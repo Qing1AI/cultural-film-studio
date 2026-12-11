@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronRight, Copy, FolderOpen, Pause, Play, Sparkles, Upload, Wand2 } from "lucide-react";
+import { ChevronDown, ChevronRight, Copy, FolderOpen, Pause, Play, Sparkles, Trash2, Upload, Wand2 } from "lucide-react";
 import { MUSIC_PROMPT_TEMPLATES, TIMELINE_PRESETS, type PresetKey } from "@shared/presets";
 import type { ProjectData } from "@shared/schema";
 import {
   autoAlignBeats,
   masterAudio,
   openProjectFolder,
+  projectAssetUrl,
   uploadAudio,
   uploadWatermark,
   type ProjectDetailResponse,
@@ -74,6 +75,27 @@ export const ProjectAudioTab: React.FC<Props> = ({
   const audioDur = project.audio.durationSec || totalSec;
   const existingStillsCount = project.assets.filter((a) => Boolean(fileMtimes[a.stillFile])).length;
   const missingStillsCount = Math.max(0, project.assets.length - existingStillsCount);
+  const hasDarkLogo = Boolean(
+    project.exportWatermark.darkBgLogo && fileMtimes[project.exportWatermark.darkBgLogo]
+  );
+  const hasLightLogo = Boolean(
+    project.exportWatermark.lightBgLogo && fileMtimes[project.exportWatermark.lightBgLogo]
+  );
+  const uploadedLogoCount = (hasDarkLogo ? 1 : 0) + (hasLightLogo ? 1 : 0);
+  const darkLogoSrc = hasDarkLogo
+    ? projectAssetUrl(
+        project.meta.id,
+        project.exportWatermark.darkBgLogo,
+        fileMtimes[project.exportWatermark.darkBgLogo]
+      )
+    : null;
+  const lightLogoSrc = hasLightLogo
+    ? projectAssetUrl(
+        project.meta.id,
+        project.exportWatermark.lightBgLogo,
+        fileMtimes[project.exportWatermark.lightBgLogo]
+      )
+    : null;
 
   const buildAgentSyncPrompt = () => {
     const activeAudio = project.audio.masteredFile || project.audio.sourceFile || "未上传";
@@ -713,15 +735,23 @@ export const ProjectAudioTab: React.FC<Props> = ({
             </div>
           </div>
 
-          {/* Independent Export Watermark */}
+          {/* Independent Export Watermark (OFF by default, ZERO built-in fallback logo) */}
           <div className="panel" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <div className="panel-header" style={{ marginBottom: 0 }}>
               <div>
-                <h2 className="panel-title">成片右上角自定义水印（用户可配）</h2>
-                <p className="panel-sub">与工作台自身的「庆一 AI 品牌标识」独立分离：你可上传自己的双版 Logo 或关闭</p>
+                <h2 className="panel-title">成片右上角自定义水印（默认关闭）</h2>
+                <p className="panel-sub">
+                  不内置默认水印；开启后请上传你自己的透明底 SVG / PNG（只传 1 张全片通用，传双版将按明暗自动切换）
+                </p>
               </div>
               <button
-                className={`btn btn-xs ${project.exportWatermark.enabled ? "btn-jade-active" : ""}`}
+                className={`btn btn-xs ${
+                  project.exportWatermark.enabled
+                    ? uploadedLogoCount > 0
+                      ? "btn-jade-active"
+                      : "btn-gold-active"
+                    : ""
+                }`}
                 onClick={() =>
                   onUpdateProject((p) => ({
                     ...p,
@@ -729,54 +759,193 @@ export const ProjectAudioTab: React.FC<Props> = ({
                   }))
                 }
               >
-                {project.exportWatermark.enabled ? "成片水印：开" : "成片水印：关"}
+                {project.exportWatermark.enabled
+                  ? uploadedLogoCount > 0
+                    ? `成片水印：开（已传 ${uploadedLogoCount}/2）`
+                    : "成片水印：开（待上传）"
+                  : "成片水印：关"}
               </button>
             </div>
 
-            <div className="field-grid">
-              <div className="field">
-                <label>水印不透明度 ({Math.round(project.exportWatermark.opacity * 100)}%)</label>
+            {project.exportWatermark.enabled && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                {uploadedLogoCount === 0 ? (
+                  <div
+                    style={{
+                      padding: "8px 10px",
+                      borderRadius: "var(--radius-sm)",
+                      background: "rgba(217, 167, 74, 0.10)",
+                      border: "1px solid rgba(217, 167, 74, 0.35)",
+                      fontSize: 11.5,
+                      color: "var(--gold)",
+                      lineHeight: 1.55,
+                    }}
+                  >
+                    尚未上传你的水印 Logo（本工具不提供默认成片水印）—— 请点击下方上传你自己的透明底 SVG / PNG，未上传前成片右上角不会显示任何 Logo。
+                  </div>
+                ) : (
+                  <div
+                    style={{
+                      padding: "7px 10px",
+                      borderRadius: "var(--radius-sm)",
+                      background: "rgba(46, 173, 123, 0.08)",
+                      border: "1px solid var(--jade-border)",
+                      fontSize: 11.5,
+                      color: "var(--jade)",
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    {uploadedLogoCount === 2
+                      ? "已上传双版自定义 Logo：预览与 1080p 成片将按每镜明暗自动切换白 / 黑水印。"
+                      : "已上传 1 版自定义 Logo：全片所有镜头将统一使用该水印（再补传另一版即可按画面明暗自动切换黑/白）。"}
+                  </div>
+                )}
+
                 <input
-                  type="range"
-                  min="0.15"
-                  max="0.85"
-                  step="0.05"
-                  value={project.exportWatermark.opacity}
-                  disabled={!project.exportWatermark.enabled}
-                  onChange={(e) =>
-                    onUpdateProject((p) => ({
-                      ...p,
-                      exportWatermark: { ...p.exportWatermark, opacity: Number(e.target.value) },
-                    }))
-                  }
+                  ref={darkLogoInputRef}
+                  type="file"
+                  accept="image/svg+xml,image/png"
+                  style={{ display: "none" }}
+                  onChange={(e) => handleWatermarkUpload(e, "darkBg")}
                 />
-              </div>
-              <div className="field">
-                <label>上传自定义浅/深背景水印 SVG/PNG</label>
-                <div className="flex-row">
+                <input
+                  ref={lightLogoInputRef}
+                  type="file"
+                  accept="image/svg+xml,image/png"
+                  style={{ display: "none" }}
+                  onChange={(e) => handleWatermarkUpload(e, "lightBg")}
+                />
+
+                <div className="field-grid">
+                  <div
+                    className="field"
+                    style={{
+                      padding: 10,
+                      borderRadius: "var(--radius-sm)",
+                      background: "var(--bg-elevated)",
+                      border: "1px solid var(--border)",
+                      gap: 8,
+                    }}
+                  >
+                    <label>暗景白 Logo（深色画面用）</label>
+                    <div
+                      style={{
+                        height: 40,
+                        borderRadius: 6,
+                        background: "#12141a",
+                        border: "1px solid rgba(255,255,255,0.08)",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        padding: "4px 10px",
+                      }}
+                    >
+                      {darkLogoSrc ? (
+                        <img
+                          src={darkLogoSrc}
+                          alt="暗景白 Logo 预览"
+                          style={{ maxHeight: 28, maxWidth: "100%", objectFit: "contain" }}
+                        />
+                      ) : (
+                        <span style={{ fontSize: 11, color: "var(--text-3)" }}>未上传</span>
+                      )}
+                    </div>
+                    <div className="flex-row">
+                      <button className="btn btn-xs" onClick={() => darkLogoInputRef.current?.click()}>
+                        <Upload size={11} /> {hasDarkLogo ? "更换白 Logo" : "上传白 Logo"}
+                      </button>
+                      {hasDarkLogo && (
+                        <button
+                          className="btn btn-xs btn-ghost"
+                          title="清除已上传的暗景白 Logo"
+                          onClick={() => {
+                            onUpdateProject((p) => ({
+                              ...p,
+                              exportWatermark: { ...p.exportWatermark, darkBgLogo: "" },
+                            }));
+                            onToast("已清除暗景白 Logo");
+                          }}
+                        >
+                          <Trash2 size={11} /> 清除
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div
+                    className="field"
+                    style={{
+                      padding: 10,
+                      borderRadius: "var(--radius-sm)",
+                      background: "var(--bg-elevated)",
+                      border: "1px solid var(--border)",
+                      gap: 8,
+                    }}
+                  >
+                    <label>亮景黑 Logo（浅色画面用）</label>
+                    <div
+                      style={{
+                        height: 40,
+                        borderRadius: 6,
+                        background: "#eae7df",
+                        border: "1px solid rgba(0,0,0,0.12)",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        padding: "4px 10px",
+                      }}
+                    >
+                      {lightLogoSrc ? (
+                        <img
+                          src={lightLogoSrc}
+                          alt="亮景黑 Logo 预览"
+                          style={{ maxHeight: 28, maxWidth: "100%", objectFit: "contain" }}
+                        />
+                      ) : (
+                        <span style={{ fontSize: 11, color: "#6e6a62" }}>未上传</span>
+                      )}
+                    </div>
+                    <div className="flex-row">
+                      <button className="btn btn-xs" onClick={() => lightLogoInputRef.current?.click()}>
+                        <Upload size={11} /> {hasLightLogo ? "更换黑 Logo" : "上传黑 Logo"}
+                      </button>
+                      {hasLightLogo && (
+                        <button
+                          className="btn btn-xs btn-ghost"
+                          title="清除已上传的亮景黑 Logo"
+                          onClick={() => {
+                            onUpdateProject((p) => ({
+                              ...p,
+                              exportWatermark: { ...p.exportWatermark, lightBgLogo: "" },
+                            }));
+                            onToast("已清除亮景黑 Logo");
+                          }}
+                        >
+                          <Trash2 size={11} /> 清除
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="field">
+                  <label>水印不透明度 ({Math.round(project.exportWatermark.opacity * 100)}%)</label>
                   <input
-                    ref={darkLogoInputRef}
-                    type="file"
-                    accept="image/svg+xml,image/png"
-                    style={{ display: "none" }}
-                    onChange={(e) => handleWatermarkUpload(e, "darkBg")}
+                    type="range"
+                    min="0.15"
+                    max="0.85"
+                    step="0.05"
+                    value={project.exportWatermark.opacity}
+                    onChange={(e) =>
+                      onUpdateProject((p) => ({
+                        ...p,
+                        exportWatermark: { ...p.exportWatermark, opacity: Number(e.target.value) },
+                      }))
+                    }
                   />
-                  <input
-                    ref={lightLogoInputRef}
-                    type="file"
-                    accept="image/svg+xml,image/png"
-                    style={{ display: "none" }}
-                    onChange={(e) => handleWatermarkUpload(e, "lightBg")}
-                  />
-                  <button className="btn btn-xs" onClick={() => darkLogoInputRef.current?.click()}>
-                    暗景白 Logo
-                  </button>
-                  <button className="btn btn-xs" onClick={() => lightLogoInputRef.current?.click()}>
-                    亮景黑 Logo
-                  </button>
                 </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </div>

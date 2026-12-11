@@ -68,7 +68,6 @@ const DEFAULT_PROPS: ArcFilmInputProps = {
   project: FALLBACK_PROJECT,
   assetBaseUrl: "http://127.0.0.1:3456/projects/demo-china",
   fontUrl: "http://127.0.0.1:3456/shared-assets/fonts/Newsreader-Variable.ttf",
-  brandBaseUrl: "http://127.0.0.1:3456/shared-assets/brand",
 };
 
 export const RemotionRoot: React.FC = () => {

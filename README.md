@@ -17,7 +17,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/Qing1AI/cultural-film-studio/releases"><img src="https://img.shields.io/badge/版本-v1.2.0-E85D2F?style=for-the-badge" alt="v1.2.0" /></a>
+  <a href="https://github.com/Qing1AI/cultural-film-studio/releases"><img src="https://img.shields.io/badge/版本-v1.2.1-E85D2F?style=for-the-badge" alt="v1.2.1" /></a>
   <img src="https://img.shields.io/badge/AI%20Agent-Claude%20Code%20%7C%20Cursor%20%7C%20Codex%20%7C%20Antigravity-9B7CE8?style=for-the-badge" alt="AI Agent 适配" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/免费自用-成片%20100%25%20归你可商用-2EAD7B?style=for-the-badge" alt="免费自用成片可商用" /></a>
 </p>
@@ -117,6 +117,9 @@ When a user asks you (the AI Agent) to install this repository, execute the foll
 
 **Q：没有配乐怎么办？**
 > 工作台自带一段原创无版权 24 秒硬鼓点演示音轨，开箱就能试排；「01 项目与配乐」里也内置了现成的硬鼓点配乐提示词，方便你用 Lyria / Suno 刷出专属音乐后直接上传替换。
+
+**Q：导出的视频会带默认 Logo 水印吗？可以加我自己的 Logo 吗？**
+> **不会带任何默认水印！** 成片水印默认关闭且不内置默认 Logo。如果你想在视频右上角加上自己的品牌标识，只需在「01 项目与配乐」里打开「成片水印」开关并上传你自己的透明底 PNG / SVG（只传 1 张全片通用，传暗景白 + 亮景黑两版会自动按画面明暗切换）。
 
 ---
 

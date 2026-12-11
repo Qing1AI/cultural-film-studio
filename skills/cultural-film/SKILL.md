@@ -112,6 +112,7 @@ ONE dominant, natural, continuous wide gentle convex circular arc ("∩" dome si
    - `qcNote`：留空 `""`，专供人类在审片卡片填写修改意见；
    - `polarity`：写入初判 `"L"` / `"D"`，随后必跑 `--fix-polarity` 自动按实测像素亮度校准。
 3. **`typography.acts`**：支持纯中文（如 `进了门 / 就是 / 自家人 / 山西`）或纯英文（如 `There’s / more to / discover / China`）。
+4. **`exportWatermark`（成片右上角水印，严格默认关闭）**：新建项目必须写入 `"enabled": false, "lightBgLogo": "", "darkBgLogo": ""`。本工作台**不内置任何默认成片水印 Logo**，**严禁** Agent 擅自开启成片水印，也**严禁**将工作台界面自用的图标（`shared/assets/brand/`）复制到 `projects/<slug>/brand/`；仅当用户自行在工作台「01 项目与配乐」开启开关并上传自己的透明底 SVG/PNG（或明确提供自己的 Logo 文件）时才启用。
 
 ---
 

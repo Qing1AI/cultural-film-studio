@@ -52,6 +52,21 @@ async function main() {
     }
   }
 
+  if (project.exportWatermark.enabled) {
+    if (
+      project.exportWatermark.lightBgLogo &&
+      !fs.existsSync(path.join(pDir, project.exportWatermark.lightBgLogo))
+    ) {
+      missing.push(`watermark lightBgLogo missing: ${project.exportWatermark.lightBgLogo}`);
+    }
+    if (
+      project.exportWatermark.darkBgLogo &&
+      !fs.existsSync(path.join(pDir, project.exportWatermark.darkBgLogo))
+    ) {
+      missing.push(`watermark darkBgLogo missing: ${project.exportWatermark.darkBgLogo}`);
+    }
+  }
+
   if (updated) {
     project.meta.updatedAt = new Date().toISOString();
     fs.writeFileSync(jsonPath, JSON.stringify(project, null, 2), "utf-8");
@@ -72,6 +87,15 @@ async function main() {
     `   Assets: ${project.assets.length} (pending=${counts.pending}, approved=${counts.approved}, redraw=${counts.redraw}, replace=${counts.replace})`
   );
   console.log(`   Motion: ${counts.motionReady} videos ready / ${counts.motionCandidates} candidates`);
+  if (
+    project.exportWatermark.enabled &&
+    !project.exportWatermark.lightBgLogo &&
+    !project.exportWatermark.darkBgLogo
+  ) {
+    console.log(
+      `   ⚠️ Watermark: enabled, but no user logo uploaded yet (no default logo is bundled; exported MP4 will have no watermark)`
+    );
+  }
   if (missing.length) {
     console.error(`\n⚠️ Missing files (${missing.length}):`);
     missing.forEach((m) => console.error(`   - ${m}`));

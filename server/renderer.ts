@@ -89,11 +89,30 @@ async function runRenderPipeline(
       });
     }
 
+    // Guard exportWatermark against missing/un-uploaded files so Remotion never 404s or falls back to any default logo
+    const safeLightLogo =
+      project.exportWatermark.lightBgLogo &&
+      fs.existsSync(path.join(projectDir, project.exportWatermark.lightBgLogo))
+        ? project.exportWatermark.lightBgLogo
+        : "";
+    const safeDarkLogo =
+      project.exportWatermark.darkBgLogo &&
+      fs.existsSync(path.join(projectDir, project.exportWatermark.darkBgLogo))
+        ? project.exportWatermark.darkBgLogo
+        : "";
+    const renderProject: ProjectData = {
+      ...project,
+      exportWatermark: {
+        ...project.exportWatermark,
+        lightBgLogo: safeLightLogo,
+        darkBgLogo: safeDarkLogo,
+      },
+    };
+
     const inputProps: ArcFilmInputProps = {
-      project,
+      project: renderProject,
       assetBaseUrl: `${serverOrigin}/projects/${projectId}`,
       fontUrl: `${serverOrigin}/shared-assets/fonts/Newsreader-Variable.ttf`,
-      brandBaseUrl: `${serverOrigin}/shared-assets/brand`,
     };
 
     const browserExecutable = detectChromeExecutable();

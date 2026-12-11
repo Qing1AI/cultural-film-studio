@@ -146,22 +146,14 @@ export const LiveSorterTab: React.FC<Props> = ({
     if (p1 && p2 && p1 !== p2) altHitCount++;
   }
 
-  const watermarkSrc =
+  const activeWatermarkRel =
     curAsset.polarity === "L"
-      ? project.exportWatermark.lightBgLogo
-        ? projectAssetUrl(
-            project.meta.id,
-            project.exportWatermark.lightBgLogo,
-            fileMtimes[project.exportWatermark.lightBgLogo]
-          )
-        : "/shared-assets/brand/logo_ink.svg"
-      : project.exportWatermark.darkBgLogo
-        ? projectAssetUrl(
-            project.meta.id,
-            project.exportWatermark.darkBgLogo,
-            fileMtimes[project.exportWatermark.darkBgLogo]
-          )
-        : "/shared-assets/brand/logo_white.svg";
+      ? project.exportWatermark.lightBgLogo || project.exportWatermark.darkBgLogo
+      : project.exportWatermark.darkBgLogo || project.exportWatermark.lightBgLogo;
+  const watermarkSrc =
+    project.exportWatermark.enabled && activeWatermarkRel && fileMtimes[activeWatermarkRel]
+      ? projectAssetUrl(project.meta.id, activeWatermarkRel, fileMtimes[activeWatermarkRel])
+      : null;
 
   const safeReorder = (fromIdx: number, toIdx: number, mode: "swap" | "insert") => {
     if (lockClosing && (fromIdx === closingIdx || toIdx === closingIdx)) {
@@ -335,7 +327,7 @@ export const LiveSorterTab: React.FC<Props> = ({
             </svg>
           )}
 
-          {project.exportWatermark.enabled && (
+          {watermarkSrc && (
             <img
               className="stage-watermark"
               style={{ opacity: project.exportWatermark.opacity }}

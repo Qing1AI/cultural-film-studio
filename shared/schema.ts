@@ -217,7 +217,7 @@ export interface ArcFilmInputProps {
   project: ProjectData;
   assetBaseUrl: string;
   fontUrl: string;
-  brandBaseUrl: string;
+  brandBaseUrl?: string;
 }
 
 export function buildMasterArcSvgPath(cx = 960, apexY = 560, radius = 2200, width = 1920): string {

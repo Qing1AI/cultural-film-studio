@@ -93,7 +93,6 @@ export const ArcFilm: React.FC<ArcFilmInputProps> = ({
   project,
   assetBaseUrl,
   fontUrl,
-  brandBaseUrl,
 }) => {
   const frame = useCurrentFrame();
   const { canvas, slots, assets, order, audio, exportWatermark } = project;
@@ -120,15 +119,17 @@ export const ArcFilm: React.FC<ArcFilmInputProps> = ({
   const activeAudioRel = audio.masteredFile || audio.sourceFile;
   const audioUrl = activeAudioRel ? resolveAssetUrl(assetBaseUrl, activeAudioRel) : null;
 
-  // Optional user-configured adaptive top-right watermark (sits UNDER film grain)
+  // Optional user-uploaded adaptive top-right watermark (sits UNDER film grain).
+  // No built-in default logo: renders ONLY when enabled AND user has uploaded their own logo(s).
+  // If only one variant is uploaded, reuse that user-uploaded logo across all shots.
   let watermarkUrl: string | null = null;
   if (exportWatermark.enabled) {
     const isLightBg = activeAsset?.polarity === "L";
-    const customRel = isLightBg ? exportWatermark.lightBgLogo : exportWatermark.darkBgLogo;
+    const customRel = isLightBg
+      ? exportWatermark.lightBgLogo || exportWatermark.darkBgLogo
+      : exportWatermark.darkBgLogo || exportWatermark.lightBgLogo;
     if (customRel) {
       watermarkUrl = resolveAssetUrl(assetBaseUrl, customRel);
-    } else {
-      watermarkUrl = resolveAssetUrl(brandBaseUrl, isLightBg ? "logo_ink.svg" : "logo_white.svg");
     }
   }
 

@@ -43,6 +43,9 @@ export const RenderMasterTab: React.FC<Props> = ({
   const approvedCount = project.assets.filter((a) => a.qcStatus === "approved").length;
   const pendingCount = project.assets.filter((a) => a.qcStatus === "pending").length;
   const revisionCount = project.assets.filter((a) => a.qcStatus === "redraw" || a.qcStatus === "replace").length;
+  const uploadedWatermarkCount =
+    (project.exportWatermark.darkBgLogo && fileMtimes[project.exportWatermark.darkBgLogo] ? 1 : 0) +
+    (project.exportWatermark.lightBgLogo && fileMtimes[project.exportWatermark.lightBgLogo] ? 1 : 0);
 
   const isBusy =
     renderJob !== null &&
@@ -128,8 +131,20 @@ export const RenderMasterTab: React.FC<Props> = ({
             {project.audio.lufs !== null ? `${project.audio.lufs} LUFS` : "原始音频"}
           </span>
           <span className="badge badge-gold">35mm 颗粒 {project.canvas.filmGrainOpacity}</span>
-          <span className="badge">
-            {project.exportWatermark.enabled ? "已开启成片自定义水印" : "成片无水印（默认）"}
+          <span
+            className={`badge ${
+              project.exportWatermark.enabled
+                ? uploadedWatermarkCount > 0
+                  ? "badge-jade"
+                  : "badge-gold"
+                : ""
+            }`}
+          >
+            {!project.exportWatermark.enabled
+              ? "成片无水印（默认）"
+              : uploadedWatermarkCount > 0
+                ? `成片自定义水印（已传 ${uploadedWatermarkCount}/2 版）`
+                : "水印已开 · 未上传 Logo（导出无水印）"}
           </span>
         </div>
 
